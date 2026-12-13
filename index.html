@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Atril</title>
+<meta name="description" content="Lector de libros EPUB que los lee en voz alta con las voces de Google Cloud Text-to-Speech.">
+<meta name="theme-color" content="#6e1f30">
+<link rel="apple-touch-icon" href="icon.png">
+<link rel="icon" href="icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#1d1a1c;--mute:#6b6266;--line:#e8e2e4;--card:#f5f1f2;--lea:#6e1f30;--lea2:#8a2a3f;--acc:#8a2a3f;--gold:#c99a2e;--hi:#f7e3a1;--hip:#fbf5e3;--serif:"Literata",Georgia,"Times New Roman",serif;--ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--fs:19px}
+@media (prefers-color-scheme:dark){:root{--bg:#141215;--ink:#ece6e2;--mute:#a59ca0;--line:#2e292d;--card:#1f1b1f;--lea:#4d1522;--lea2:#62202f;--acc:#e2b64e;--gold:#e2b64e;--hi:#5b4613;--hip:#231e14}}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--ui);overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.wrap{max-width:1000px;margin:0 auto;padding-left:max(18px,env(safe-area-inset-left));padding-right:max(18px,env(safe-area-inset-right))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* Biblioteca */
+.band{background:var(--lea);color:#fff;padding-top:calc(env(safe-area-inset-top) + 14px);padding-bottom:26px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font:700 46px/1.05 var(--serif);margin:0}
+.sub{margin:8px 0 18px;opacity:.88;max-width:36ch}
+.ic{width:44px;height:44px;display:grid;place-items:center;border-radius:12px;flex:none}
+.ic svg{width:24px;height:24px}
+.add{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;background:var(--gold);color:#22160a;font-weight:650;cursor:pointer}
+.add svg{width:20px;height:20px}
+.warn{margin-top:16px;padding:12px 14px;border-radius:12px;background:var(--hip);border:1px solid var(--gold);display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(150px,40vw),1fr));gap:24px 16px;padding:24px 0 calc(48px + env(safe-area-inset-bottom))}
+.bk{position:relative;display:flex;flex-direction:column;gap:7px}
+.bk .open{display:flex;flex-direction:column;gap:7px;text-align:left}
+.cv{aspect-ratio:2/3;width:100%;border-radius:5px 9px 9px 5px;overflow:hidden;background:linear-gradient(160deg,var(--lea2),var(--lea));box-shadow:0 1px 2px rgba(0,0,0,.2),0 10px 24px rgba(60,10,20,.16);position:relative;display:grid;place-items:center;color:#fff;font:600 16px/1.25 var(--serif);padding:14px;text-align:center;overflow-wrap:anywhere}
+.cv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.bk b{font:600 15px/1.25 var(--serif);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.bk small{color:var(--mute);font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.more{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;display:grid;place-items:center}
+.more svg{width:20px;height:20px}
+.bar{height:4px;border-radius:4px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--gold)}
+.empty{display:grid;justify-items:center;text-align:center;padding:28px 0 60px;gap:6px}
+.empty svg{width:min(260px,70vw);height:auto}
+.empty h2{font:700 24px/1.2 var(--serif);margin:10px 0 0}
+.empty p{color:var(--mute);margin:0;max-width:34ch}
+
+/* Lector */
+.rbar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:2px;padding:calc(env(safe-area-inset-top) + 4px) max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left))}
+.ttl{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:44px;text-align:center;overflow:hidden}
+.ttl small{font-size:12px;color:var(--mute);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttl span{font-weight:650;font-size:15px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.aa{font:700 17px var(--serif)}
+#txt{max-width:680px;margin:0 auto;padding:24px max(22px,env(safe-area-inset-right)) calc(210px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));font:var(--fs)/1.62 var(--serif);-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
+#txt p{margin:0 0 .85em;border-radius:6px;transition:background .25s,box-shadow .25s}
+#txt h2{font:700 1.28em/1.25 var(--serif);margin:1.1em 0 .7em;border-radius:6px}
+#txt figure{margin:1.2em 0;text-align:center}
+#txt img{max-width:100%;height:auto;border-radius:4px}
+#txt span{cursor:pointer}
+#txt .on{background:var(--hip);box-shadow:0 0 0 6px var(--hip)}
+#txt .so{background:var(--hi);border-radius:3px;box-shadow:0 0 0 2px var(--hi)}
+.chn{display:flex;gap:10px;justify-content:space-between;flex-wrap:wrap;margin-top:2em;font:15px var(--ui)}
+.pill{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(158px + env(safe-area-inset-bottom));z-index:6;background:var(--ink);color:var(--bg);min-height:42px;padding:0 18px;border-radius:999px;font-weight:650;font-size:14px;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+
+/* Reproductor */
+#pl{position:fixed;left:0;right:0;bottom:0;z-index:7;background:var(--lea);color:#fff;padding:0 max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+.prog{height:3px;background:rgba(255,255,255,.2);margin:0 calc(-1 * max(12px,env(safe-area-inset-left)))}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:4px;max-width:520px;margin:8px auto 2px}
+.chip{min-width:64px;min-height:40px;padding:0 10px;border-radius:999px;border:1px solid rgba(255,255,255,.4);font-size:14px;font-weight:650;display:inline-flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap}
+.chip svg{width:16px;height:16px}
+.ib{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;flex:none}
+.ib svg{width:28px;height:28px}
+.pp{width:64px;height:64px;border-radius:50%;background:var(--gold);color:#22160a;display:grid;place-items:center;flex:none}
+.pp svg{width:30px;height:30px}
+.pp.wait svg{animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+.st{font-size:12.5px;opacity:.88;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:520px;margin:2px auto 0;min-height:18px}
+
+/* Hojas */
+dialog.sheet{border:0;padding:0;margin:auto auto 0;width:100%;max-width:640px;max-height:88vh;max-height:88dvh;border-radius:18px 18px 0 0;background:var(--bg);color:var(--ink);box-shadow:0 -10px 40px rgba(0,0,0,.3)}
+dialog.sheet::backdrop{background:rgba(12,5,8,.5)}
+.sh{padding:0 max(18px,env(safe-area-inset-right)) calc(24px + env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+.shh{position:sticky;top:0;z-index:1;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 0 10px;border-bottom:1px solid var(--line)}
+.shh h3{margin:0;font:700 21px/1.2 var(--serif)}
+.done{min-height:42px;padding:0 6px 0 14px;font-weight:700;color:var(--acc)}
+.sec{padding:16px 0;border-bottom:1px solid var(--line)}
+.sec:last-child{border-bottom:0}
+.sec h4{margin:0 0 10px;font-size:13px;color:var(--mute);font-weight:650}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row+.row{margin-top:8px}
+.grow{flex:1}
+input[type=password],input[type=text],select{width:100%;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-weight:650}
+.btn.pri{background:var(--lea);color:#fff;border-color:var(--lea)}
+.btn.bad{color:#b3261e}
+label.ck{display:flex;align-items:center;gap:12px;min-height:46px}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--lea2);flex:none}
+input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
+.note{font-size:13px;color:var(--mute);margin:8px 0 0}
+.note code{font-size:12.5px;overflow-wrap:anywhere;color:var(--ink)}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ti{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;text-align:left;padding:12px 2px;min-height:48px;border-bottom:1px solid var(--line)}
+.ti small{color:var(--mute);white-space:nowrap}
+.ti.cur{color:var(--acc);font-weight:700}
+.opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.opts .btn.sel{background:var(--lea);color:#fff;border-color:var(--lea)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-16px);opacity:0;z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;width:max-content;max-width:min(92vw,520px);font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+#toast.v{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+
+<div id="lib">
+  <header class="band">
+    <div class="wrap">
+      <div class="top">
+        <h1>Atril</h1>
+        <button class="ic" id="bSetL" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+      </div>
+      <p class="sub">Tus libros EPUB, leídos en voz alta con las voces de Google.</p>
+      <label class="add"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Añadir EPUB<input id="fi" type="file" multiple hidden></label>
+    </div>
+  </header>
+  <div class="wrap">
+    <div id="keyWarn" class="warn" hidden><span>Falta tu clave de Google Cloud.</span><button class="btn pri" id="bKey">Configurar</button></div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty" hidden>
+      <svg viewBox="0 0 260 230" aria-hidden="true">
+        <rect x="92" y="206" width="76" height="12" rx="4" fill="var(--lea)"/>
+        <rect x="123" y="128" width="14" height="80" fill="var(--lea)"/>
+        <path d="M48 100 H212 L232 134 H28 Z" fill="var(--lea2)"/>
+        <path d="M54 102 Q92 82 130 98 L130 40 Q92 24 54 44 Z" fill="var(--bg)" stroke="var(--lea)" stroke-width="2.5"/>
+        <path d="M206 102 Q168 82 130 98 L130 40 Q168 24 206 44 Z" fill="var(--bg)" stroke="var(--lea)" stroke-width="2.5"/>
+        <g stroke="var(--gold)" stroke-width="3" fill="none" stroke-linecap="round">
+          <path d="M66 54 Q94 42 120 50"/><path d="M66 66 Q94 54 120 62"/><path d="M66 78 Q94 66 120 74"/>
+          <path d="M140 50 Q166 42 194 54"/><path d="M140 62 Q166 54 194 66"/><path d="M140 74 Q166 66 194 78"/>
+        </g>
+        <path d="M130 98 L136 130 L130 123 L124 130 Z" fill="var(--gold)"/>
+      </svg>
+      <h2>El atril está vacío</h2>
+      <p>Añade un EPUB sin DRM desde Archivos, iCloud Drive o En mi iPhone.</p>
+    </div>
+  </div>
+</div>
+
+<div id="rd" hidden>
+  <header class="rbar">
+    <button class="ic" id="bBack" aria-label="Biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <button class="ttl" id="bToc" aria-label="Capítulos"><small id="rBook"></small><span id="rCh"></span></button>
+    <button class="ic aa" id="bAa" aria-label="Tamaño del texto">Aa</button>
+    <button class="ic" id="bSetR" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <article id="txt" lang="es"></article>
+  <button class="pill" id="bBackTo" hidden>Volver a la lectura</button>
+  <footer id="pl">
+    <div class="prog"><i id="pg"></i></div>
+    <div class="ctl">
+      <button class="chip" id="bRate" aria-label="Velocidad">1,0×</button>
+      <button class="ib" id="bPrev" aria-label="Párrafo anterior"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5.5v13L9.5 12z"/></svg></button>
+      <button class="pp" id="bPlay" aria-label="Reproducir"></button>
+      <button class="ib" id="bNext" aria-label="Párrafo siguiente"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5.5v13L14.5 12z"/></svg></button>
+      <button class="chip" id="bSleep" aria-label="Temporizador"></button>
+    </div>
+    <div class="st" id="st"></div>
+  </footer>
+</div>
+
+<dialog id="dlg" class="sheet"><div class="sh" id="dlgBody"></div></dialog>
+<div id="toast" role="status" aria-live="polite"></div>
+<audio id="au" playsinline preload="auto"></audio>
+
+<script>
+{
+'use strict';
+/* ================= Utilidades ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const fmtN=n=>Math.round(n).toLocaleString('es-CL');
+const fmtUsd=n=>'US$ '+n.toLocaleString('es-CL',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmtMin=s=>{const m=Math.max(1,Math.round(s/60));return m<60?m+' min':Math.floor(m/60)+' h '+String(m%60).padStart(2,'0')+' min'};
+const CPS=15;          // caracteres por segundo de habla a 1×: sirve solo para estimar
+const MAXSEG=1200;     // tope de caracteres por solicitud (el límite de Google es 5000 bytes)
+const ulen=s=>[...s].length;
+let toastT;
+function toast(m,ms=3600){const t=$('#toast');t.textContent=m;t.classList.add('v');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('v'),ms)}
+const ICON={
+  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2v13.6L19 12z"/></svg>',
+  pause:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg>',
+  moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
+};
+// MP3 silencioso de 0,3 s (MPEG-2, 24 kHz, mono): desbloquea el audio de iOS dentro del toque del usuario
+const SILENT_B64='//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+const SILENT_URL='data:audio/mpeg;base64,'+SILENT_B64;
+
+/* ================= Ajustes ================= */
+const cfg=(()=>{let o={};try{o=JSON.parse(localStorage.getItem('atril.cfg'))||{}}catch{}
+  return Object.assign({key:'',voices:{},rate:1,hl:'s',scroll:true,norm:true,ahead:30,fs:19,wake:false,usage:{}},o)})();
+const saveCfg=()=>{try{localStorage.setItem('atril.cfg',JSON.stringify(cfg))}catch{}};
+
+/* ================= IndexedDB ================= */
+const DB=(()=>{
+  let p;
+  const open=()=>p||(p=new Promise((ok,ko)=>{
+    const r=indexedDB.open('atril',1);
+    r.onupgradeneeded=()=>{const d=r.result;
+      d.createObjectStore('books',{keyPath:'id'});      // ficha del libro y progreso
+      d.createObjectStore('chap',{keyPath:'k'});        // texto ya analizado
+      d.createObjectStore('files',{keyPath:'id'});      // EPUB original (para imágenes)
+      d.createObjectStore('audio',{keyPath:'k'});       // audio sintetizado
+      d.createObjectStore('asz',{keyPath:'k'}).createIndex('b','b');  // tamaño de cada audio, por libro
+    };
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;ko(r.error)};
+  }));
+  const run=(st,mode,f)=>open().then(d=>new Promise((ok,ko)=>{
+    const t=d.transaction(st,mode);let r;
+    try{r=f(Array.isArray(st)?st.map(s=>t.objectStore(s)):t.objectStore(st))}catch(e){ko(e);return}
+    t.oncomplete=()=>ok(r&&typeof r==='object'&&'result' in r?r.result:r);
+    t.onerror=t.onabort=()=>ko(t.error||new Error('IndexedDB'));
+  }));
+  return{
+    get:(s,k)=>run(s,'readonly',o=>o.get(k)),
+    put:(s,v)=>run(s,'readwrite',o=>{o.put(v)}),
+    del:(s,k)=>run(s,'readwrite',o=>{o.delete(k)}),
+    all:s=>run(s,'readonly',o=>o.getAll()),
+    putA:e=>run(['audio','asz'],'readwrite',([a,z])=>{a.put({k:e.k,a:e.a.buffer.slice(e.a.byteOffset,e.a.byteOffset+e.a.byteLength),d:e.d,t:e.t});z.put({k:e.k,b:e.b,n:e.n})}),
+    getA:k=>run('audio','readonly',o=>o.get(k)),
+    delBook:b=>run(['audio','asz'],'readwrite',([a,z])=>{const c=z.index('b').openKeyCursor(IDBKeyRange.only(b));c.onsuccess=()=>{const x=c.result;if(x){a.delete(x.primaryKey);z.delete(x.primaryKey);x.continue()}}}),
+    clearA:()=>run(['audio','asz'],'readwrite',([a,z])=>{a.clear();z.clear()}),
+    stats:b=>run('asz','readonly',o=>{const acc={n:0,bytes:0,bn:0,bb:0};const c=o.openCursor();
+      c.onsuccess=()=>{const x=c.result;if(x){acc.n++;acc.bytes+=x.value.n||0;if(x.value.b===b){acc.bn++;acc.bb+=x.value.n||0}x.continue()}};
+      return{get result(){return acc}}})
+  };
+})();
+
+/* ================= ZIP mínimo (sin bibliotecas externas) ================= */
+class Zip{
+  static async open(buf){
+    const u8=new Uint8Array(buf),dv=new DataView(u8.buffer,u8.byteOffset,u8.byteLength);let e=-1;
+    for(let i=u8.length-22;i>=Math.max(0,u8.length-65557);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+    if(e<0)throw new Error('No es un EPUB válido: el archivo no tiene estructura ZIP.');
+    const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);
+    const z=new Zip();z.u8=u8;z.dv=dv;z.map=new Map();z.low=new Map();z.root='';
+    const td=new TextDecoder();
+    for(let i=0;i<n;i++){
+      if(p+46>u8.length||dv.getUint32(p,true)!==0x02014b50)break;
+      const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+      const name=td.decode(u8.subarray(p+46,p+46+fl));
+      z.map.set(name,{m,cs,off});z.low.set(name.toLowerCase(),name);p+=46+fl+xl+cl;
+    }
+    // EPUB comprimido desde una carpeta en Archivos: «Libro.epub/META-INF/...»
+    if(!z.find('META-INF/container.xml')){
+      const hit=[...z.map.keys()].find(k=>/(^|\/)META-INF\/container\.xml$/i.test(k));
+      if(hit)z.root=hit.slice(0,hit.length-'META-INF/container.xml'.length);
+    }
+    return z;
+  }
+  find(path){const p=this.root+path;return this.map.has(p)?p:this.low.get(p.toLowerCase())}
+  has(path){return!!this.find(path)}
+  async bytes(path){
+    const k=this.find(path);if(!k)throw new Error('Falta en el EPUB: '+path);
+    const{m,cs,off}=this.map.get(k),dv=this.dv;
+    if(dv.getUint32(off,true)!==0x04034b50)throw new Error('ZIP dañado');
+    const start=off+30+dv.getUint16(off+26,true)+dv.getUint16(off+28,true);
+    const data=this.u8.subarray(start,start+cs);
+    if(m===0)return data.slice();
+    if(m!==8)throw new Error('Compresión ZIP no admitida');
+    if(typeof DecompressionStream==='undefined')throw new Error('Este navegador no puede descomprimir EPUB. Actualiza iOS a 16.4 o superior.');
+    const s=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+    return new Uint8Array(await new Response(s).arrayBuffer());
+  }
+  async text(path){return new TextDecoder('utf-8').decode(await this.bytes(path))}
+}
+
+/* ================= Texto: oraciones y normalización ================= */
+const deac=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const BOOKS={};  // abreviatura → {n: nombre hablado, num: 0 sin número | 1 «Primero de» | 2 «Primera de»}
+[['Génesis','gn gen genesis'],['Éxodo','ex exo exod exodo'],['Levítico','lv lev levitico'],['Números','nm num numeros'],
+['Deuteronomio','dt deut deuteronomio'],['Josué','jos josue'],['Jueces','jue jueces'],['Rut','rt rut'],
+['Samuel','s sa sam samuel',1],['Reyes','r re rey reyes',1],['Crónicas','cr cro cron cronicas',1],['Esdras','esd esdras'],
+['Nehemías','neh nehemias'],['Ester','est ester'],['Job','job'],['Salmo','sal salmo salmos'],['Proverbios','pr prov proverbios'],
+['Eclesiastés','ec ecl eclesiastes'],['Cantares','cnt cant cantares'],['Isaías','is isa isaias'],['Jeremías','jer jeremias'],
+['Lamentaciones','lm lam lamentaciones'],['Ezequiel','ez eze ezeq ezequiel'],['Daniel','dn dan daniel'],['Oseas','os oseas'],
+['Joel','jl joel'],['Amós','am amos'],['Abdías','abd abdias'],['Jonás','jon jonas'],['Miqueas','mi miq miqueas'],['Nahúm','nah nahum'],
+['Habacuc','hab habacuc'],['Sofonías','sof sofonias'],['Hageo','hag ag hageo'],['Zacarías','zac zacarias'],['Malaquías','mal malaquias'],
+['Mateo','mt mat mateo'],['Marcos','mc mr mar marcos'],['Lucas','lc luc lucas'],['Juan','jn juan',2],['Hechos','hch hech hechos'],
+['Romanos','ro rom romanos'],['Corintios','co cor corintios',2],['Gálatas','ga gal galatas'],['Efesios','ef efe efesios'],
+['Filipenses','fil flp filipenses'],['Colosenses','col colosenses'],['Tesalonicenses','ts tes tesalonicenses',2],['Timoteo','ti tim timoteo',2],
+['Tito','tit tito'],['Filemón','flm filem filemon'],['Hebreos','heb hebreos'],['Santiago','stg sant santiago'],['Pedro','p pe ped pedro',2],
+['Judas','jud judas'],['Apocalipsis','ap apoc apocalipsis']].forEach(([n,ab,num])=>ab.split(' ').forEach(a=>BOOKS[a]={n,num:num||0}));
+const ORD={1:['Primero','Primera'],2:['Segundo','Segunda'],3:['Tercero','Tercera']};
+const ordOf=x=>({I:1,II:2,III:3})[x]||+x;
+const VS='\\d{1,3}(?:\\s?[-–]\\s?\\d{1,3})?(?:\\s?,\\s?\\d{1,3}(?:\\s?[-–]\\s?\\d{1,3})?)*';
+const RE_REF=new RegExp(`(?<![\\p{L}\\d])(?:([123]|I{1,3})\\s?)?(\\p{Lu}\\p{Ll}{0,13})\\.?\\s?(\\d{1,3}[:.]${VS}(?:\\s?;\\s?\\d{1,3}[:.]${VS})*)(\\s?(?:ss\\.?|s\\.)(?!\\p{L}))?(?![\\d:])`,'gu');
+const RE_NUMCH=/(?<![\p{L}\d])([123]|I{1,3})\s?(\p{Lu}\p{Ll}{0,13})\.?\s(\d{1,3})(?![\d:.\p{L}])/gu;
+const RE_NUMNAME=/(?<![\p{L}\d])([123]|I{1,3})\s(Samuel|Reyes|Crónicas|Corintios|Tesalonicenses|Timoteo|Pedro|Juan)(?!\p{L})/gu;
+function verses(v){
+  const it=v.split(/\s?,\s?/).map(x=>x.replace(/\s?[-–]\s?/,' al '));
+  const pl=it.length>1||/ al /.test(it[0]);
+  return(pl?'versículos ':'versículo ')+(it.length>1?it.slice(0,-1).join(', ')+' y '+it[it.length-1]:it[0]);
+}
+function bookName(num,bk){
+  const B=BOOKS[deac(bk)];if(!B)return null;
+  if(num){if(!B.num)return null;return ORD[ordOf(num)][B.num===1?0:1]+' de '+B.n}
+  if(bk.length===1)return null;
+  return B.n;
+}
+const ABR=[[/\bvv\.\s?(?=\d)/g,'versículos '],[/\bv\.\s?(?=\d)/g,'versículo '],[/\bcaps\.\s?(?=\d)/g,'capítulos '],[/\bcap\.\s?(?=\d)/g,'capítulo '],
+  [/\bcfr?\.\s?/gi,'compárese '],[/\bp\.\s?ej\./gi,'por ejemplo'],[/\bpp\.\s?(?=\d)/g,'páginas '],[/\bp\.\s?(?=\d)/g,'página '],
+  [/\ba\.\s?C\./g,'antes de Cristo'],[/\bd\.\s?C\./g,'después de Cristo'],[/\bib[ií]d\./gi,'ibídem'],[/\bop\.\s?cit\./gi,'obra citada'],
+  [/\bss\.\s?(?=[XVI]+\b)/g,'siglos '],[/\bs\.\s?(?=[XVI]+\b)/g,'siglo '],[/\bLXX\b/g,'Septuaginta'],[/\bRVR?\s?1960\b|\bRV60\b/g,'Reina-Valera 1960'],
+  [/\betc\.(?=\s*$)/g,'etcétera.'],[/\betc\./g,'etcétera'],[/\[\d{1,3}\]/g,'']];
+function normEs(s){
+  s=s.replace(RE_REF,(m,num,bk,rest,ss)=>{
+    const name=bookName(num,bk);if(!name)return m;
+    const parts=rest.split(/\s?;\s?/).map((p,i)=>{const[c,v]=p.split(/[:.]/);return(i?'capítulo ':'')+c+', '+verses(v)});
+    return name+' '+parts.join('; ')+(ss?' y siguientes':'');
+  });
+  s=s.replace(RE_NUMCH,(m,num,bk,c)=>{const name=bookName(num,bk);return name?name+' '+c:m});
+  s=s.replace(RE_NUMNAME,(m,num,bk)=>{const name=bookName(num,bk);return name||m});
+  for(const[r,t]of ABR)s=s.replace(r,t);
+  return s.replace(/\s{2,}/g,' ').trim();
+}
+// abreviaturas que no cierran oración; las de DIG solo cuando sigue un número
+const NOSPLIT=new Set('sr sra srta sres dr dra drs lic ing prof sto sta st cf cfr vs ed eds trad ej ibid op cit mr mrs ms jr ca aprox mons fr pbro'.split(' '));
+const DIG=new Set('p pp v vv cap caps no num vol vols art fig col cols n ss s no'.split(' '));
+function sentences(t){
+  const out=[];let st=0,m;const re=/[.!?…]+[»"”’)\]]*\s+/g;
+  while((m=re.exec(t))){
+    const end=m.index+m[0].length,nx=t[end];if(!nx)break;
+    if(!/[\p{Lu}\d¿¡«“"'(\[—–-]/u.test(nx))continue;
+    if(t[m.index]==='.'&&!/^\.{2,}/.test(m[0])){
+      const w=/(\p{L}+)$/u.exec(t.slice(Math.max(st,m.index-16),m.index));
+      if(w){const k=deac(w[1]);
+        if(w[1].length===1||NOSPLIT.has(k))continue;
+        if(/\d/.test(nx)&&(DIG.has(k)||BOOKS[k]))continue;}
+    }
+    out.push(t.slice(st,end).trim());st=end;
+  }
+  const tail=t.slice(st).trim();if(tail)out.push(tail);
+  return out.flatMap(x=>cut(x,MAXSEG-100));
+}
+function cut(s,n){ // parte oraciones larguísimas en puntos naturales
+  if(s.length<=n)return[s];
+  const out=[];let rest=s;
+  while(rest.length>n){
+    const w=rest.slice(0,n);let i=Math.max(w.lastIndexOf('; '),w.lastIndexOf(': '));
+    if(i<n*.4)i=w.lastIndexOf(', ');if(i<n*.4)i=w.lastIndexOf(' ');if(i<1)i=n-1;
+    out.push(rest.slice(0,i+1).trim());rest=rest.slice(i+1);
+  }
+  if(rest.trim())out.push(rest.trim());return out;
+}
+
+/* ================= EPUB ================= */
+const dirOf=p=>p.includes('/')?p.slice(0,p.lastIndexOf('/')+1):'';
+function resolve(base,href){
+  href=(href||'').split('#')[0];try{href=decodeURIComponent(href)}catch{}
+  if(!href)return'';if(href.startsWith('/'))return href.slice(1);
+  const out=[];for(const s of(dirOf(base)+href).split('/')){if(s==='..')out.pop();else if(s!=='.'&&s!=='')out.push(s)}
+  return out.join('/');
+}
+function xml(str){const d=new DOMParser().parseFromString(str,'application/xml');return d.getElementsByTagName('parsererror').length?null:d}
+function xhtml(str){
+  const d=new DOMParser().parseFromString(str,'application/xhtml+xml');
+  if(!d.getElementsByTagName('parsererror').length)return d;
+  return new DOMParser().parseFromString(str,'text/html');
+}
+const byLocal=(root,name)=>root?[...root.getElementsByTagName('*')].filter(e=>e.localName===name):[];
+const OPS='http://www.idpf.org/2007/ops';
+const etype=el=>(el.getAttributeNS&&el.getAttributeNS(OPS,'type'))||(el.getAttribute&&el.getAttribute('epub:type'))||'';
+const BLOCK=new Set('address article aside blockquote body dd details dialog div dl dt fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hgroup hr li main nav ol p pre section table tbody td tfoot th thead tr ul summary caption center'.split(' '));
+const SKIP=new Set('script style head title rt rp noscript template button input select textarea audio video math svg object iframe'.split(' '));
+
+function extract(doc,href){
+  const body=doc.body||byLocal(doc,'body')[0]||doc.documentElement,out=[];
+  const isBlock=el=>BLOCK.has(el.localName);
+  const hasBlock=el=>{for(const c of el.children){if(isBlock(c))return true;if(!SKIP.has(c.localName)&&hasBlock(c))return true}return false};
+  const textOf=nodes=>{let s='';
+    const w=n=>{
+      if(n.nodeType===3){s+=n.nodeValue;return}
+      if(n.nodeType!==1)return;
+      const ln=n.localName;
+      if(SKIP.has(ln))return;
+      if(ln==='br'){s+=' ';return}
+      if(/noteref|footnote|endnote|rearnote/.test(etype(n)))return;          // llamadas a nota
+      if(ln==='sup'&&/^[\s\d*†‡§,\[\]()]+$/.test(n.textContent))return;     // números volados
+      for(const c of n.childNodes)w(c);
+    };
+    nodes.forEach(w);
+    return s.replace(/\u00ad/g,'').replace(/[\u200b\ufeff]/g,'').replace(/\s+/g,' ').trim();
+  };
+  const emit=(nodes,tag)=>{
+    const t=textOf(nodes);
+    if(t){out.push({t:/^h[1-6]$/.test(tag)?'h':'p',s:sentences(t)});return}
+    for(const n of nodes){if(n.nodeType!==1)continue;
+      const im=(n.localName==='img'||n.localName==='image')?n:[...n.getElementsByTagName('*')].find(e=>e.localName==='img'||e.localName==='image');
+      if(im){const src=im.getAttribute('src')||im.getAttribute('href')||im.getAttributeNS('http://www.w3.org/1999/xlink','href');
+        if(src&&!/^data:/.test(src))out.push({t:'img',src:resolve(href,src)});break}}
+  };
+  const walk=el=>{
+    let buf=[];const flush=()=>{if(buf.length){emit(buf,'p');buf=[]}};
+    for(const c of el.childNodes){
+      if(c.nodeType===1){
+        const ln=c.localName;
+        if(SKIP.has(ln)&&ln!=='svg')continue;
+        if(ln==='aside'&&/footnote|endnote|rearnote/.test(etype(c)))continue;
+        if(isBlock(c)){flush();if(ln==='hr')continue;if(hasBlock(c))walk(c);else emit([c],ln);continue}
+      }else if(c.nodeType!==3)continue;
+      buf.push(c);
+    }
+    flush();
+  };
+  walk(body);
+  return out;
+}
+
+async function parseEpub(buf,step){
+  const z=await Zip.open(buf);
+  if(z.has('META-INF/encryption.xml')){
+    const enc=xml(await z.text('META-INF/encryption.xml'));
+    const font=['http://www.idpf.org/2008/embedding','http://ns.adobe.com/pdf/enc#RC'];
+    if(byLocal(enc,'EncryptionMethod').some(e=>!font.includes(e.getAttribute('Algorithm'))))
+      throw new Error('Este EPUB tiene DRM: está cifrado y solo se abre en la tienda que lo vendió.');
+  }
+  if(!z.has('META-INF/container.xml'))throw new Error('No es un EPUB: falta META-INF/container.xml.');
+  const opfPath=byLocal(xml(await z.text('META-INF/container.xml')),'rootfile')[0]?.getAttribute('full-path');
+  if(!opfPath||!z.has(opfPath))throw new Error('No encuentro el índice del EPUB (archivo OPF).');
+  const opf=xml(await z.text(opfPath));if(!opf)throw new Error('El índice del EPUB está dañado.');
+  const md=n=>byLocal(opf,n)[0]?.textContent.replace(/\s+/g,' ').trim()||'';
+  const title=md('title')||'Sin título';
+  const author=byLocal(opf,'creator').map(e=>e.textContent.replace(/\s+/g,' ').trim()).filter(Boolean).join(', ');
+  const lang=(md('language')||'es').toLowerCase();
+  const items=new Map();
+  for(const it of byLocal(opf,'item'))items.set(it.getAttribute('id'),{id:it.getAttribute('id')||'',href:resolve(opfPath,it.getAttribute('href')),type:it.getAttribute('media-type')||'',props:it.getAttribute('properties')||''});
+  const all=[...items.values()];
+  // portada
+  let cov=all.find(i=>/\bcover-image\b/.test(i.props));
+  if(!cov){const m=byLocal(opf,'meta').find(m=>m.getAttribute('name')==='cover');if(m)cov=items.get(m.getAttribute('content'))}
+  if(!cov)cov=all.find(i=>/^image\//.test(i.type)&&/cover|portada/i.test(i.id+' '+i.href));
+  let cover=null;
+  if(cov&&z.has(cov.href)){try{const b=await z.bytes(cov.href);cover={data:b.buffer.slice(b.byteOffset,b.byteOffset+b.byteLength),type:/^image\//.test(cov.type)?cov.type:'image/jpeg'}}catch{}}
+  // títulos del índice: EPUB 3 (nav) o EPUB 2 (NCX)
+  const toc=new Map();
+  const nav=all.find(i=>/\bnav\b/.test(i.props));
+  if(nav&&z.has(nav.href)){
+    const d=xhtml(await z.text(nav.href)),navs=byLocal(d,'nav');
+    const tn=navs.find(n=>/toc/.test(etype(n)))||navs[0];
+    for(const a of byLocal(tn,'a')){const f=resolve(nav.href,a.getAttribute('href'));const t=a.textContent.replace(/\s+/g,' ').trim();if(f&&t&&!toc.has(f))toc.set(f,t)}
+  }
+  if(!toc.size){
+    const sp=byLocal(opf,'spine')[0];
+    const ncx=items.get(sp?.getAttribute('toc'))||all.find(i=>i.type==='application/x-dtbncx+xml');
+    if(ncx&&z.has(ncx.href)){const d=xml(await z.text(ncx.href));
+      for(const np of byLocal(d,'navPoint')){const src=byLocal(np,'content')[0]?.getAttribute('src');const t=byLocal(np,'text')[0]?.textContent.replace(/\s+/g,' ').trim();
+        if(src&&t){const f=resolve(ncx.href,src);if(!toc.has(f))toc.set(f,t)}}}
+  }
+  const spine=byLocal(opf,'itemref').map(r=>items.get(r.getAttribute('idref'))).filter(i=>i&&/html|xml/.test(i.type)&&z.has(i.href));
+  const chapters=[];let n=0;
+  for(const it of spine){
+    step&&step(++n,spine.length);
+    let blocks;try{blocks=extract(xhtml(await z.text(it.href)),it.href)}catch{continue}
+    const chars=blocks.reduce((a,b)=>a+(b.s?b.s.reduce((x,y)=>x+y.length,0):0),0);
+    if(!chars)continue;
+    const h=blocks.find(b=>b.t==='h');
+    chapters.push({title:toc.get(it.href)||(h?h.s.join(' ').slice(0,90):'Sección '+(chapters.length+1)),blocks,chars});
+  }
+  if(!chapters.length)throw new Error('El EPUB no trae texto legible: puede ser un libro escaneado, solo con imágenes.');
+  return{title,author,lang,cover,chapters};
+}
+
+/* ================= MP3: lectura de cuadros y unión ================= */
+const BR1=[0,32,40,48,56,64,80,96,112,128,160,192,224,256,320],BR2=[0,8,16,24,32,40,48,56,64,80,96,112,128,144,160];
+const SRT={3:[44100,48000,32000],2:[22050,24000,16000],0:[11025,12000,8000]};
+function hdr(u,i){
+  if(u[i]!==0xFF||(u[i+1]&0xE0)!==0xE0)return null;
+  const ver=(u[i+1]>>3)&3,lay=(u[i+1]>>1)&3;if(ver===1||lay!==1)return null;   // solo MPEG Layer III
+  const bi=u[i+2]>>4,si=(u[i+2]>>2)&3;if(bi===0||bi===15||si===3)return null;
+  const br=(ver===3?BR1:BR2)[bi]*1000,sr=SRT[ver][si],spf=ver===3?1152:576;
+  return{len:Math.floor(spf/8*br/sr)+((u[i+2]>>1)&1),sr,spf,ver,mono:((u[i+3]>>6)&3)===3,crc:!(u[i+1]&1)};
+}
+// Quita ID3 y el cuadro Xing/Info/VBRI; devuelve solo cuadros de audio y su duración exacta.
+// Así se pueden concatenar muchos fragmentos en un único MP3 continuo.
+function parseMp3(u){
+  let i=0;
+  if(u[0]===0x49&&u[1]===0x44&&u[2]===0x33)i=10+((u[6]&127)<<21|(u[7]&127)<<14|(u[8]&127)<<7|(u[9]&127))+((u[5]&16)?10:0);
+  const parts=[];let n=0,sr=0,spf=0,first=true,run=-1;
+  while(i+4<=u.length){
+    const h=hdr(u,i);
+    if(!h||i+h.len>u.length){if(run>=0){parts.push(u.subarray(run,i));run=-1}i++;continue}
+    if(first){first=false;
+      const o=i+4+(h.crc?2:0)+(h.ver===3?(h.mono?17:32):(h.mono?9:17));
+      const tag=String.fromCharCode(u[o],u[o+1],u[o+2],u[o+3]),vb=String.fromCharCode(u[i+36],u[i+37],u[i+38],u[i+39]);
+      if(tag==='Xing'||tag==='Info'||vb==='VBRI'){i+=h.len;continue}
+    }
+    if(run<0)run=i;n++;sr=h.sr;spf=h.spf;i+=h.len;
+  }
+  if(run>=0)parts.push(u.subarray(run,Math.min(i,u.length)));
+  if(!n)throw new Error('Google devolvió un audio que no es MP3 válido.');
+  return{data:cat(parts),dur:n*spf/sr};
+}
+function cat(arr){const n=arr.reduce((a,b)=>a+b.byteLength,0),o=new Uint8Array(n);let p=0;for(const a of arr){o.set(a,p);p+=a.byteLength}return o}
+const SILENT=parseMp3(Uint8Array.from(atob(SILENT_B64),c=>c.charCodeAt(0)));
+
+/* ================= Google Cloud Text-to-Speech ================= */
+const API='https://texttospeech.googleapis.com';
+const FAM={chirp:{l:'Chirp 3 HD',free:1e6,usd:30},neural2:{l:'Neural2 y Polyglot',free:1e6,usd:16},wavenet:{l:'WaveNet y Standard',free:4e6,usd:4},studio:{l:'Studio',free:1e6,usd:160}};
+const family=n=>/Chirp/i.test(n)?'chirp':/Studio/i.test(n)?'studio':/Neural2|Polyglot|News|Casual/i.test(n)?'neural2':'wavenet';
+const rank=n=>/Chirp3-HD/i.test(n)?0:/Chirp/i.test(n)?1:/Studio/i.test(n)?2:/Neural2|Polyglot/i.test(n)?3:/Wavenet/i.test(n)?4:/Standard/i.test(n)?5:6;
+const usesMarks=n=>!/Chirp/i.test(n);   // las voces Chirp no admiten <mark>: el resaltado por frase se estima
+const shortName=n=>n.split('-').slice(-1)[0];
+const famLabel=n=>/Chirp3-HD/i.test(n)?'Chirp 3 HD':/Chirp-HD/i.test(n)?'Chirp HD':/Studio/i.test(n)?'Studio':/Neural2/i.test(n)?'Neural2':/Polyglot/i.test(n)?'Polyglot':/Wavenet/i.test(n)?'WaveNet':/Standard/i.test(n)?'Standard':'Otra';
+const monthKey=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function count(voice,n){
+  const m=monthKey(),u=cfg.usage[m]||(cfg.usage[m]={}),f=family(voice);u[f]=(u[f]||0)+n;
+  const ks=Object.keys(cfg.usage).sort();while(ks.length>6)delete cfg.usage[ks.shift()];saveCfg();
+}
+// La clave se limpia de espacios y saltos de línea que suelen colarse al pegarla desde Notas o un correo
+const cleanKey=s=>String(s||'').replace(/[\s\u200b\ufeff]+/g,'');
+function apiErr(st,msg){
+  let t='Google respondió: '+msg;
+  if(/API key not valid|API_KEY_INVALID/i.test(msg))t='La clave API no es válida. Revísala en Ajustes.';
+  else if(st===403&&/has not been used|is disabled|SERVICE_DISABLED/i.test(msg))t='La API Cloud Text-to-Speech no está habilitada en tu proyecto de Google Cloud.';
+  else if(st===403&&/referer|referrer/i.test(msg))t='La clave tiene restricción de sitios web y esta dirección no está autorizada. En Google Cloud, añade '+location.origin+'/* a los sitios permitidos.';
+  else if(st===403&&/billing/i.test(msg))t='Tu proyecto de Google Cloud no tiene la facturación activa.';
+  else if(st===403&&/API_KEY_SERVICE_BLOCKED|are blocked/i.test(msg))t='La clave no tiene permiso para la API Cloud Text-to-Speech: revisa sus restricciones de API en Google Cloud.';
+  else if(st===403)t='Google rechazó la clave: '+msg;
+  else if(st===429)t='Google limitó las solicitudes por cuota. Espera un minuto y vuelve a intentar.';
+  const e=new Error(t);e.status=st;e.raw=msg;e.fatal=st===400&&/key/i.test(msg)||st===401||st===403;return e;
+}
+async function gapi(path,body){
+  const key=cleanKey(cfg.key);
+  if(!key){const e=new Error('Falta tu clave de Google Cloud: ábrela en Ajustes.');e.fatal=true;e.nokey=true;throw e}
+  const init=body?{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(body)}:{};
+  for(let a=0;;a++){
+    let r;
+    try{r=await fetch(API+path+'?key='+encodeURIComponent(key),init)}
+    catch{if(a<3){await wait(800*2**a);continue}throw new Error(navigator.onLine===false?'Sin conexión a internet.':'No pude conectar con Google. Revisa la conexión; si persiste, confirma que abriste Atril desde su dirección https.')}
+    if(r.ok)return r.json();
+    const j=await r.json().catch(()=>({})),msg=j.error?.message||r.statusText||('HTTP '+r.status);
+    if((r.status===429||r.status>=500)&&a<4){await wait(1000*2**a);continue}
+    throw apiErr(r.status,msg);
+  }
+}
+async function loadVoices(force){
+  try{const c=JSON.parse(localStorage.getItem('atril.voices')||'null');if(c&&!force&&c.k===cfg.key.slice(-6)&&Date.now()-c.at<7*864e5)return c.v}catch{}
+  const j=await gapi('/v1/voices');
+  const v=(j.voices||[]).filter(x=>!/Gemini/i.test(x.name)).map(x=>({n:x.name,l:x.languageCodes[0],g:x.ssmlGender}));
+  try{localStorage.setItem('atril.voices',JSON.stringify({at:Date.now(),k:cfg.key.slice(-6),v}))}catch{}
+  return v;
+}
+const xesc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
+const b64u8=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function synthOnce(voice,pcs,marks){
+  const lc=voice.split('-').slice(0,2).join('-');
+  const body={voice:{languageCode:lc,name:voice},audioConfig:{audioEncoding:'MP3'}};
+  let billed;
+  if(marks&&pcs.length>1){
+    const ssml='<speak>'+pcs.map((p,i)=>`<mark name="s${i}"/>`+xesc(p)).join(' ')+'</speak>';
+    body.input={ssml};body.enableTimePointing=['SSML_MARK'];billed=ulen(ssml.replace(/<mark name="s\d+"\/>/g,''));
+  }else{const text=pcs.join(' ');body.input={text};billed=ulen(text)}
+  const j=await gapi('/v1beta1/text:synthesize',body);
+  count(voice,billed);
+  const mp=parseMp3(b64u8(j.audioContent||''));
+  let t=null;
+  if(body.enableTimePointing&&j.timepoints?.length){
+    t=pcs.map((_,i)=>{const x=j.timepoints.find(p=>p.markName==='s'+i);return x?x.timeSeconds:null});
+    if(t.some(x=>x==null))t=null;
+  }
+  return{a:mp.data,d:mp.dur,t};
+}
+async function synthCore(voice,pcs){
+  try{return await synthOnce(voice,pcs,usesMarks(voice))}
+  catch(e){
+    if(e.status===400&&/ssml|mark/i.test(e.raw||'')&&usesMarks(voice))return synthOnce(voice,pcs,false);
+    if(e.status===400&&/too long|long sentence|longer than/i.test(e.raw||'')){
+      // oraciones demasiado largas para la voz: se sintetizan por trozos y se unen
+      const datas=[],t=[];let d=0;
+      for(const p of pcs){t.push(d);for(const c of cut(p,220)){const x=await synthOnce(voice,[c],false);datas.push(x.a);d+=x.d}}
+      return{a:cat(datas),d,t};
+    }
+    throw e;
+  }
+}
+async function hash(s){
+  const u=new TextEncoder().encode(s);
+  if(window.crypto&&crypto.subtle){const h=new Uint8Array(await crypto.subtle.digest('SHA-256',u));return[...h.subarray(0,16)].map(x=>x.toString(16).padStart(2,'0')).join('')}
+  let a=0x811c9dc5,b=0x01000193;for(const x of u){a=Math.imul(a^x,16777619)>>>0;b=Math.imul(b^x,2246822519)>>>0}
+  return'f'+a.toString(16)+b.toString(16)+u.length.toString(16);
+}
+
+/* ================= Motor de lectura ================= */
+const au=$('#au');
+const P={book:null,ch:[],segs:new Map(),pos:{ch:0,b:0,s:0},cur:null,win:null,want:false,sw:false,tok:0,lastI:-1,
+  voice:'',sleep:null,zip:null,view:-1,coverUrl:'',userAt:0,saved:0,run:0,pumping:false,again:false,unl:false,err:''};
+const mem=new Map(),inflight=new Map();
+const vk=()=>P.voice+'|'+(cfg.norm?1:0);
+function segsOf(c){
+  let s=P.segs.get(c);if(s)return s;s=[];
+  P.ch[c].blocks.forEach((bl,b)=>{if(!bl.s)return;let s0=0,len=0;
+    bl.s.forEach((x,j)=>{if(j>s0&&len+x.length>MAXSEG){s.push({c,b,s0,s1:j});s0=j;len=0}len+=x.length+1});
+    s.push({c,b,s0,s1:bl.s.length})});
+  P.segs.set(c,s);return s;
+}
+const seg=r=>segsOf(r.c)[r.k];
+const sameRef=(a,b)=>a&&b&&a.c===b.c&&a.k===b.k;
+function nextRef(r){let c=r.c,k=r.k+1;while(c<P.ch.length){if(k<segsOf(c).length)return{c,k};c++;k=0}return null}
+function prevRef(r){let c=r.c,k=r.k-1;while(c>=0){if(k>=0)return{c,k};c--;if(c>=0)k=segsOf(c).length-1}return null}
+function refAt(p){const sg=segsOf(p.ch);const k=sg.findIndex(x=>x.b>p.b||(x.b===p.b&&p.s<x.s1));return k>=0?{c:p.ch,k}:(nextRef({c:p.ch,k:sg.length-1})||{c:p.ch,k:sg.length-1})}
+const segChars=g=>P.ch[g.c].blocks[g.b].s.slice(g.s0,g.s1).reduce((a,x)=>a+x.length,0);
+function pieces(g){
+  if(g.pv===vk())return g.pc;
+  const bl=P.ch[g.c].blocks[g.b],es=/^es/.test(P.book.lang);
+  g.pc=bl.s.slice(g.s0,g.s1).map((x,i,a)=>{
+    let t=(es&&cfg.norm?normEs(x):x.replace(/\[\d{1,3}\]/g,'')).replace(/\s+/g,' ').trim();
+    if(bl.t==='h'&&i===a.length-1&&t&&!/[.!?…:;]$/.test(t))t+='.';   // pausa tras los títulos
+    return t;
+  });
+  g.pv=vk();g.k=null;g.tw=null;return g.pc;
+}
+async function keyFor(g){const pc=pieces(g);if(g.k&&g.kv===vk())return g.k;const k=await hash('a1|'+P.voice+'|'+pc.join('\u241e'));g.k=k;g.kv=vk();return k}
+const ready=g=>(g.k&&g.kv===vk()&&mem.get(g.k))||null;
+function trimMem(){
+  if(mem.size<=500)return;
+  const keep=new Set((P.win?.refs||[]).map(r=>seg(r).k));
+  for(const k of mem.keys()){if(mem.size<=400)break;if(!keep.has(k))mem.delete(k)}
+}
+async function loadCached(r){
+  const g=seg(r),k=await keyFor(g);let e=mem.get(k);if(e)return e;
+  e=await DB.getA(k).catch(()=>null);
+  if(e){e.a=new Uint8Array(e.a);mem.set(k,e);trimMem();return e}
+  return null;
+}
+let storeWarned=false;
+async function synthRef(r){
+  const g=seg(r),k=await keyFor(g);
+  const have=await loadCached(r);if(have)return have;
+  if(inflight.has(k))return inflight.get(k);
+  const voice=P.voice,book=P.book.id,pc=pieces(g);
+  if(!voice){const e=new Error(cfg.key?'No hay voz elegida para este idioma: revisa Ajustes.':'Falta tu clave de Google Cloud: ábrela en Ajustes.');e.fatal=true;throw e}
+  const p=(async()=>{
+    const x=pc.join('').trim()?await synthCore(voice,pc):{a:SILENT.data,d:SILENT.dur,t:null};
+    const e={k,b:book,a:x.a,d:x.d,t:x.t,n:x.a.byteLength};
+    mem.set(k,e);trimMem();
+    DB.putA(e).catch(()=>{if(!storeWarned){storeWarned=true;toast('No pude guardar audio en el teléfono: el almacenamiento puede estar lleno.')}});
+    return e;
+  })();
+  inflight.set(k,p);
+  try{return await p}finally{inflight.delete(k)}
+}
+// Sintetiza por delante del punto de lectura hasta cubrir «cfg.ahead» minutos
+async function pump(){
+  if(!P.want||!P.book)return;
+  if(P.pumping){P.again=true;return}
+  P.pumping=true;
+  try{do{
+    P.again=false;
+    let r=P.cur||refAt(P.pos),t=0,n=0;const hz=cfg.ahead*60,todo=[];
+    while(r&&t<hz&&n++<2000&&todo.length<6){
+      const g=seg(r);await keyFor(g);
+      let e=ready(g);if(!e&&!g.busy)e=await loadCached(r);
+      if(e)t+=e.d;else{t+=segChars(g)/CPS;if(!g.busy&&!(g.err>Date.now()-20000))todo.push(r)}
+      r=nextRef(r);
+    }
+    for(const x of todo){if(P.run>=3)break;startSynth(x)}
+  }while(P.again&&P.want)}finally{P.pumping=false}
+}
+function startSynth(r){
+  const g=seg(r);g.busy=true;P.run++;
+  synthRef(r).then(()=>{P.err='';ui.status()}).catch(e=>{g.err=Date.now();onErr(e)}).finally(()=>{g.busy=false;P.run--;pump()});
+}
+function onErr(e){
+  P.err=e.message;ui.status();
+  if(e.fatal){if(P.want)pause();toast(e.message,7000)}
+  else toast(e.message,4500);
+}
+function sleepBudget(){return P.sleep?.mode==='min'?Math.max(0,(P.sleep.until-Date.now())/1000)*cfg.rate:Infinity}
+// Une en un solo MP3 todos los fragmentos listos desde «from»: iOS sigue reproduciéndolo con la pantalla bloqueada
+function startWin(from,off=0){
+  const refs=[],st=[];let t=0,r=from,cap=false;const budget=sleepBudget();
+  while(r){
+    if(P.sleep?.mode==='ch'&&r.c>P.sleep.c){cap=true;break}
+    const e=ready(seg(r));if(!e)break;
+    refs.push(r);st.push(t);t+=e.d;r=nextRef(r);
+    if(t-off>=budget){cap=true;break}
+    if(t>=4*3600)break;
+  }
+  if(!refs.length)return false;
+  const url=URL.createObjectURL(new Blob(refs.map(x=>ready(seg(x)).a),{type:'audio/mpeg'}));
+  const old=P.win;P.win={refs,st,t,url,cap,next:r};P.lastI=-1;P.sw=true;
+  au.src=url;au.defaultPlaybackRate=au.playbackRate=cfg.rate;
+  if(off>0.05){const go=()=>{try{au.currentTime=off}catch{}};au.readyState>=1?go():au.addEventListener('loadedmetadata',go,{once:true})}
+  if(old)setTimeout(()=>URL.revokeObjectURL(old.url),4000);
+  return true;
+}
+function playWin(){au.play().then(()=>{P.sw=false;ui.play(true);wake()}).catch(err=>{P.sw=false;if(err?.name==='AbortError')return;P.want=false;ui.play(false);toast('iOS bloqueó el audio: toca ▶ otra vez.')})}
+async function playFrom(r,sj=0){
+  if(!r)return;
+  const tok=++P.tok;P.want=true;P.cur=r;
+  const g=seg(r);setPos(r.c,g.b,g.s0+sj,true);ui.play(true,true);pump();
+  let e;
+  try{await keyFor(g);e=ready(g)||await synthRef(r)}
+  catch(err){if(tok===P.tok){P.want=false;ui.play(false);onErr(err)}return}
+  if(tok!==P.tok||!P.want)return;
+  if(!startWin(r,sj>0?sentStart(g,e,sj):0))return;
+  playWin();media();pump();
+}
+function maybeExtend(i,within){
+  const W=P.win;if(!W||W.cap||document.hidden||!P.want||!W.next)return;
+  let r=W.next,n=0;while(r&&n<12&&ready(seg(r))){n++;r=nextRef(r)}
+  if(!n||(W.t-au.currentTime>600&&n<12))return;
+  if(startWin(W.refs[i],within))playWin();
+}
+function onEnded(){
+  const W=P.win;if(!W||au.src!==W.url||!P.want)return;
+  const nx=W.next;
+  if(W.cap||!nx){
+    P.want=false;P.win=null;ui.play(false);relWake();
+    if(nx){const g=seg(nx);P.cur=nx;setPos(nx.c,g.b,g.s0,true)}
+    if(P.sleep){P.sleep=null;ui.sleep();toast('Temporizador cumplido: lectura en pausa.')}else if(!nx)toast('Fin del libro.');
+    saveSoon(true);return;
+  }
+  P.cur=nx;
+  if(ready(seg(nx))){if(startWin(nx,0))playWin()}else playFrom(nx);
+}
+function sentTimes(g,e){
+  if(e.t&&e.t.length===g.s1-g.s0)return e.t;
+  if(g.tw&&g.tw.d===e.d)return g.tw.t;
+  const w=pieces(g).map(x=>x.length+6),tot=w.reduce((a,b)=>a+b,0)||1;let acc=0;
+  const t=w.map(x=>{const v=acc/tot*e.d;acc+=x;return v});g.tw={d:e.d,t};return t;
+}
+function sentAt(g,e,within){const t=sentTimes(g,e);let j=0;for(let x=0;x<t.length;x++)if(t[x]<=within+0.03)j=x;return j}
+const sentStart=(g,e,j)=>Math.max(0,(sentTimes(g,e)[j]||0)-0.05);
+function pause(){P.want=false;P.tok++;au.pause();ui.play(false);saveSoon(true);relWake()}
+function resume(){
+  const W=P.win;
+  if(W&&au.src===W.url&&!au.ended&&W.refs.every(r=>ready(seg(r)))){P.want=true;ui.play(true);playWin();pump();return}
+  const r=refAt(P.pos);playFrom(r,Math.max(0,P.pos.s-seg(r).s0));
+}
+function togglePlay(){
+  if(P.want){pause();return}
+  if(!cfg.key){toast('Primero pega tu clave de Google Cloud.');openSet();return}
+  if(!P.unl&&!P.win){P.unl=true;P.sw=true;au.src=SILENT_URL;au.play().catch(()=>{})}  // desbloqueo dentro del toque
+  resume();
+}
+function skip(d){
+  const W=P.win;let r=P.cur||refAt(P.pos);
+  if(d<0){const i=W&&au.src===W.url?W.refs.findIndex(x=>sameRef(x,r)):-1;const into=i>=0?au.currentTime-W.st[i]:0;if(into<2.5)r=prevRef(r)||r}
+  else r=nextRef(r);
+  if(!r)return;
+  if(P.want)playFrom(r);
+  else{const g=seg(r);P.cur=r;P.win=null;if(P.view!==r.c)renderChapter(r.c);setPos(r.c,g.b,g.s0,true);scrollToCur(true)}
+}
+function invalidate(){ // cambió la voz o la normalización: el audio unido ya no corresponde
+  const was=P.want;P.tok++;P.win=null;P.sw=true;au.pause();au.removeAttribute('src');au.load();P.sw=false;
+  if(was)playFrom(refAt(P.pos),Math.max(0,P.pos.s-seg(refAt(P.pos)).s0));
+}
+function setSleep(m){
+  P.sleep=m==='ch'?{mode:'ch',c:P.pos.ch}:m?{mode:'min',until:Date.now()+m*60000}:null;ui.sleep();
+  const W=P.win;
+  if(W&&P.want&&au.src===W.url){const i=W.refs.findIndex(x=>sameRef(x,P.cur));if(i>=0&&startWin(W.refs[i],au.currentTime-W.st[i]))playWin()}
+  else if(!P.want)P.win=null;
+}
+au.addEventListener('timeupdate',()=>{
+  const W=P.win;if(!W||au.src!==W.url)return;
+  const t=au.currentTime;let lo=0,hi=W.st.length-1;
+  while(lo<hi){const m=(lo+hi+1)>>1;if(W.st[m]<=t)lo=m;else hi=m-1}
+  const r=W.refs[lo],g=seg(r),e=ready(g),within=t-W.st[lo];
+  P.cur=r;setPos(r.c,g.b,g.s0+(e?sentAt(g,e,within):0));
+  if(lo!==P.lastI){const f=P.lastI<0;P.lastI=lo;if(!f)maybeExtend(lo,within)}
+  msPos();
+});
+au.addEventListener('ended',onEnded);
+au.addEventListener('playing',()=>{P.sw=false});
+au.addEventListener('pause',()=>{if(P.sw||au.ended)return;if(P.want){P.want=false;ui.play(false);saveSoon(true);relWake()}});
+au.addEventListener('play',()=>{if(!P.sw&&!P.want&&P.win&&au.src===P.win.url){P.want=true;ui.play(true);pump()}});
+
+/* ---- posición, resaltado y progreso ---- */
+let hlP=null,hlS=null;
+function setPos(c,b,s,force){
+  const p=P.pos;if(!force&&p.ch===c&&p.b===b&&p.s===s)return;
+  const chg=p.ch!==c;P.pos={ch:c,b,s};
+  if(chg){if(P.view===p.ch&&!$('#rd').hidden)renderChapter(c);media()}
+  hl();progress();saveSoon();
+}
+function hl(){
+  hlP?.classList.remove('on');hlS?.classList.remove('so');hlP=hlS=null;
+  if(P.view!==P.pos.ch)return;
+  const pe=$('#txt').querySelector(`[data-b="${P.pos.b}"]`);if(!pe)return;
+  pe.classList.add('on');hlP=pe;
+  if(cfg.hl==='s'){const se=pe.querySelector(`[data-s="${P.pos.s}"]`);if(se){se.classList.add('so');hlS=se}}
+  autoScroll();
+}
+function autoScroll(){
+  const el=hlS||hlP;if(!el||!cfg.scroll||!P.want||document.hidden)return;
+  if(Date.now()-P.userAt<7000){pillCheck();return}
+  const r=el.getBoundingClientRect();
+  if(r.top<70||r.bottom>innerHeight-180)el.scrollIntoView({block:'center',behavior:'smooth'});
+}
+function scrollToCur(smooth){const el=hlS||hlP;if(el)el.scrollIntoView({block:'center',behavior:smooth?'smooth':'auto'});P.userAt=0;$('#bBackTo').hidden=true}
+function pillCheck(){
+  const el=hlS||hlP;if(!el||!P.want){$('#bBackTo').hidden=true;return}
+  const r=el.getBoundingClientRect();$('#bBackTo').hidden=!(r.bottom<60||r.top>innerHeight-170);
+}
+function chFrac(c,b,s){
+  const C=P.ch[c];
+  if(!C.pre){let a=0;C.pre=C.blocks.map(bl=>{const v=a;a+=bl.s?bl.s.reduce((x,y)=>x+y.length,0):0;return v})}
+  const bl=C.blocks[b];let x=C.pre[b]||0;if(bl?.s)for(let j=0;j<s&&j<bl.s.length;j++)x+=bl.s[j].length;
+  return C.chars?x/C.chars:0;
+}
+function bookFrac(){const p=P.pos;let a=0;for(let i=0;i<p.ch;i++)a+=P.ch[i].chars;return P.book.chars?(a+chFrac(p.ch,p.b,p.s)*P.ch[p.ch].chars)/P.book.chars:0}
+function progress(){$('#pg').style.width=(chFrac(P.pos.ch,P.pos.b,P.pos.s)*100).toFixed(2)+'%'}
+function saveSoon(now){
+  if(!P.book)return;
+  P.book.pos={...P.pos};P.book.pct=bookFrac();P.book.last=Date.now();
+  if(now||Date.now()-P.saved>5000){P.saved=Date.now();DB.put('books',P.book).catch(()=>{})}
+}
+function aheadSec(){
+  let r=P.cur||(P.book&&refAt(P.pos)),t=0,n=0;
+  const W=P.win;if(W&&au.src===W.url&&r){const i=W.refs.findIndex(x=>sameRef(x,r));if(i>=0)t-=au.currentTime-W.st[i]}
+  while(r&&n++<600){const e=ready(seg(r));if(!e)break;t+=e.d;r=nextRef(r)}
+  return Math.max(0,t)/cfg.rate;
+}
+
+/* ---- pantalla bloqueada (Media Session) y pantalla encendida ---- */
+function media(){
+  const ms=navigator.mediaSession;if(!ms||!P.book)return;
+  try{ms.metadata=new MediaMetadata({title:P.ch[P.pos.ch]?.title||P.book.title,artist:P.book.author||'Atril',album:P.book.title,artwork:P.coverUrl?[{src:P.coverUrl,sizes:'512x512',type:P.book.coverType||'image/jpeg'}]:[]})}catch{}
+}
+let msT=0;
+function msPos(){
+  const ms=navigator.mediaSession,W=P.win;if(!ms?.setPositionState||!W||Date.now()-msT<4000)return;msT=Date.now();
+  try{ms.setPositionState({duration:W.t,playbackRate:cfg.rate,position:Math.min(au.currentTime,W.t)})}catch{}
+}
+if(navigator.mediaSession){
+  const h=(a,f)=>{try{navigator.mediaSession.setActionHandler(a,f)}catch{}};
+  h('play',()=>{if(!P.want)resume()});h('pause',()=>pause());
+  h('previoustrack',()=>skip(-1));h('nexttrack',()=>skip(1));
+  h('seekbackward',d=>{au.currentTime=Math.max(0,au.currentTime-(d?.seekOffset||15))});
+  h('seekforward',d=>{au.currentTime=Math.min((P.win?.t||0)-0.2,au.currentTime+(d?.seekOffset||15))});
+  h('seekto',d=>{if(d?.seekTime!=null)au.currentTime=d.seekTime});
+}
+try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch{}
+let wl=null;
+async function wake(){if(!cfg.wake||wl||!navigator.wakeLock||document.hidden)return;try{wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}catch{}}
+function relWake(){try{wl?.release()}catch{}wl=null}
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){saveSoon(true);return}
+  if(P.want&&au.paused&&!P.sw){P.want=false;ui.play(false)}  // iOS detuvo el audio en segundo plano
+  if(P.want)wake();hl();ui.status();
+});
+
+/* ================= Interfaz ================= */
+const ui={
+  play(on,waiting){const b=$('#bPlay');b.innerHTML=on?ICON.pause:ICON.play;b.classList.toggle('wait',!!waiting);b.setAttribute('aria-label',on?'Pausa':'Reproducir');ui.status()},
+  rate(){$('#bRate').textContent=cfg.rate.toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:2})+'×'},
+  sleep(){const s=P.sleep;$('#bSleep').innerHTML=ICON.moon+(s?(s.mode==='ch'?'Cap.':Math.max(1,Math.ceil((s.until-Date.now())/60000))+' min'):'')},
+  status(){
+    const el=$('#st');if(!el||!P.book)return;
+    if(!cfg.key){el.textContent='Configura tu clave de Google en Ajustes';return}
+    if(!P.voice){el.textContent=P.err||'Elige una voz en Ajustes';return}
+    if(P.err&&!P.want){el.textContent=P.err;return}
+    const a=aheadSec();
+    el.textContent=shortName(P.voice)+' · '+famLabel(P.voice)+(P.want||a>0?' · '+(a>=60?fmtMin(a)+' de audio listo':'preparando…'):'');
+  }
+};
+setInterval(()=>{if(P.want){pump();ui.status()}if(P.sleep)ui.sleep();
+  if(P.sleep?.mode==='min'&&P.want&&Date.now()>P.sleep.until+90000){P.sleep=null;pause();ui.sleep()}},3000);
+
+/* ---- biblioteca ---- */
+let coverUrls=[];
+async function renderLib(){
+  const books=(await DB.all('books').catch(()=>[])).sort((a,b)=>(b.last||b.added)-(a.last||a.added));
+  coverUrls.forEach(u=>URL.revokeObjectURL(u));coverUrls=[];
+  $('#grid').innerHTML=books.map(b=>`<article class="bk"><button class="open" data-id="${esc(b.id)}"><div class="cv">${b.cover?`<img alt="" data-cv="${esc(b.id)}">`:`<span>${esc(b.title)}</span>`}</div><b>${esc(b.title)}</b><small>${esc(b.author||'Autor desconocido')}</small></button><div class="bar"><i style="width:${((b.pct||0)*100).toFixed(1)}%"></i></div><small>${b.pct>0.001?Math.round(b.pct*100)+' % · ':''}${fmtMin(b.chars/CPS)}</small><button class="more" data-more="${esc(b.id)}" aria-label="Opciones de ${esc(b.title)}">${ICON.dots}</button></article>`).join('');
+  for(const b of books)if(b.cover){const u=URL.createObjectURL(new Blob([b.cover],{type:b.coverType}));coverUrls.push(u);const im=$('#grid').querySelector(`[data-cv="${CSS.escape(b.id)}"]`);if(im)im.src=u}
+  $('#empty').hidden=books.length>0;$('#keyWarn').hidden=!!cfg.key;
+}
+$('#grid').addEventListener('click',e=>{
+  const o=e.target.closest('[data-id]'),m=e.target.closest('[data-more]');
+  if(m){bookMenu(m.dataset.more);return}
+  if(o)openBook(o.dataset.id);
+});
+$('#fi').addEventListener('change',async e=>{
+  const files=[...e.target.files];e.target.value='';let ok=0;
+  for(const f of files){
+    try{
+      toast('Leyendo «'+f.name+'»…',60000);
+      const buf=await f.arrayBuffer();
+      const ep=await parseEpub(buf,(i,n)=>toast(`Analizando «${f.name}»: ${i} de ${n}`,60000));
+      const id='b'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+      const chars=ep.chapters.reduce((a,c)=>a+c.chars,0);
+      await DB.put('files',{id,data:buf});
+      await DB.put('chap',{k:id,chapters:ep.chapters});
+      await DB.put('books',{id,title:ep.title,author:ep.author,lang:ep.lang,cover:ep.cover?.data||null,coverType:ep.cover?.type||'',chars,nch:ep.chapters.length,pos:{ch:0,b:0,s:0},pct:0,added:Date.now(),last:0,file:f.name});
+      ok++;
+    }catch(err){toast('«'+f.name+'»: '+err.message,7000);await wait(2500)}
+  }
+  if(ok){toast(ok===1?'Libro añadido.':ok+' libros añadidos.');try{navigator.storage?.persist?.()}catch{}}
+  renderLib();
+});
+async function bookMenu(id){
+  const b=await DB.get('books',id);if(!b)return;
+  const s=await DB.stats(id).catch(()=>({bn:0,bb:0}));
+  dlg(`<div class="shh"><h3>${esc(b.title)}</h3><button class="done" data-x>Listo</button></div>
+  <section class="sec"><p class="note" style="margin:0">${esc(b.author||'Autor desconocido')} · ${b.nch} capítulos · ${fmtN(b.chars)} caracteres · ≈ ${fmtMin(b.chars/CPS)} a 1×</p>${costLine(b.chars,P.voice||'Chirp3-HD')}</section>
+  <section class="sec"><div class="row"><button class="btn pri" id="mOpen">Abrir</button><button class="btn" id="mAud">Borrar su audio (${(s.bb/1048576).toFixed(1)} MB)</button><button class="btn bad" id="mDel">Eliminar libro</button></div></section>`);
+  $('#mOpen').onclick=()=>{$('#dlg').close();openBook(id)};
+  $('#mAud').onclick=async()=>{await DB.delBook(id);mem.clear();toast('Audio del libro borrado.');$('#dlg').close()};
+  $('#mDel').onclick=async()=>{
+    if(!confirm('¿Eliminar «'+b.title+'» y su audio de este iPhone?'))return;
+    await DB.delBook(id);await DB.del('books',id);await DB.del('chap',id);await DB.del('files',id);
+    $('#dlg').close();toast('Libro eliminado.');renderLib();
+  };
+}
+function costLine(chars,voice){
+  const f=FAM[family(voice)];
+  return`<p class="note">Con voces ${f.l}: ${fmtUsd(chars*f.usd/1e6)} por el libro completo una vez agotado el tramo gratuito de ${fmtN(f.free)} caracteres al mes.</p>`;
+}
+
+/* ---- lector ---- */
+async function openBook(id){
+  const b=await DB.get('books',id),c=await DB.get('chap',id);
+  if(!b||!c){toast('No encuentro ese libro.');return}
+  if(P.want)pause();
+  P.tok++;P.book=b;P.ch=c.chapters;P.segs=new Map();mem.clear();P.win=null;P.cur=null;P.zip=null;P.err='';P.sleep=null;
+  au.removeAttribute('src');
+  const p=b.pos||{};P.pos={ch:Math.min(p.ch||0,P.ch.length-1),b:p.b||0,s:p.s||0};
+  if(!P.ch[P.pos.ch].blocks[P.pos.b])P.pos.b=0,P.pos.s=0;
+  if(P.coverUrl)URL.revokeObjectURL(P.coverUrl);
+  P.coverUrl=b.cover?URL.createObjectURL(new Blob([b.cover],{type:b.coverType})):'';
+  DB.get('files',id).then(f=>f&&Zip.open(f.data)).then(z=>{if(z&&P.book?.id===id){P.zip=z;loadImgs()}}).catch(()=>{});
+  $('#rBook').textContent=b.title;$('#txt').lang=b.lang.slice(0,2);
+  $('#lib').hidden=true;$('#rd').hidden=false;
+  if(location.hash!=='#leer')history.pushState({r:1},'','#leer');
+  renderChapter(P.pos.ch);scrollToCur(false);ui.play(false);ui.rate();ui.sleep();progress();
+  b.last=Date.now();DB.put('books',b).catch(()=>{});
+  P.voice=await pickVoice(b.lang);ui.status();media();
+}
+function closeBook(){
+  if(P.want)pause();saveSoon(true);
+  $('#rd').hidden=true;$('#lib').hidden=false;window.scrollTo(0,0);renderLib();
+}
+async function pickVoice(lang){
+  if(!cfg.key)return'';
+  let V;try{V=await loadVoices()}catch(e){toast(e.message,6000);P.err=e.message;return''}
+  const pre=lang.slice(0,2),saved=cfg.voices[pre];
+  if(saved&&V.some(v=>v.n===saved))return saved;
+  const pool=V.filter(v=>v.l.toLowerCase().startsWith(pre));if(!pool.length)return'';
+  const pref=pre==='es'?'es-US':pre==='en'?'en-US':lang;
+  pool.sort((a,b)=>(a.l!==pref)-(b.l!==pref)||rank(a.n)-rank(b.n)||a.n.localeCompare(b.n));
+  return pool[0].n;
+}
+let imgUrls=[];
+function renderChapter(c){
+  const C=P.ch[c];P.view=c;$('#rCh').textContent=C.title;
+  imgUrls.forEach(u=>URL.revokeObjectURL(u));imgUrls=[];
+  $('#txt').innerHTML=C.blocks.map((bl,b)=>bl.t==='img'?`<figure data-b="${b}"><img alt="" data-src="${esc(bl.src)}"></figure>`:
+    `<${bl.t==='h'?'h2':'p'} data-b="${b}">${bl.s.map((x,j)=>`<span data-s="${j}">${esc(x)}</span>`).join(' ')}</${bl.t==='h'?'h2':'p'}>`).join('')+
+    `<nav class="chn">${c>0?`<button class="btn" data-go="${c-1}">‹ Capítulo anterior</button>`:'<span></span>'}${c<P.ch.length-1?`<button class="btn" data-go="${c+1}">Capítulo siguiente ›</button>`:''}</nav>`;
+  hlP=hlS=null;loadImgs();hl();
+}
+async function loadImgs(){
+  if(!P.zip)return;
+  for(const im of document.querySelectorAll('#txt img[data-src]')){
+    const src=im.dataset.src;im.removeAttribute('data-src');
+    try{const b=await P.zip.bytes(src);const ext=src.split('.').pop().toLowerCase();
+      const u=URL.createObjectURL(new Blob([b],{type:ext==='svg'?'image/svg+xml':ext==='png'?'image/png':ext==='gif'?'image/gif':ext==='webp'?'image/webp':'image/jpeg'}));
+      imgUrls.push(u);im.src=u}catch{im.closest('figure')?.remove()}
+  }
+}
+function goChapter(c){
+  const r=refAt({ch:c,b:0,s:0});
+  if(P.want){renderChapter(c);playFrom(r);window.scrollTo(0,0)}
+  else{P.win=null;P.cur=r;renderChapter(c);const g=seg(r);setPos(c,g.b,g.s0,true);window.scrollTo(0,0)}
+}
+$('#txt').addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');if(go){goChapter(+go.dataset.go);return}
+  const sp=e.target.closest('[data-s]');if(!sp||String(getSelection?.()||''))return;
+  const b=+sp.parentElement.dataset.b,s=+sp.dataset.s,r=refAt({ch:P.view,b,s}),g=seg(r);
+  if(P.want)playFrom(r,Math.max(0,s-g.s0));
+  else{P.cur=r;P.win=null;setPos(P.view,b,s,true);toast('Leeré desde aquí: toca ▶.',1800)}
+});
+for(const ev of['touchmove','wheel'])addEventListener(ev,()=>{P.userAt=Date.now()},{passive:true});
+let scrT=0;addEventListener('scroll',()=>{if(Date.now()-scrT>200){scrT=Date.now();if(Date.now()-P.userAt<7000)pillCheck()}},{passive:true});
+$('#bBackTo').onclick=()=>scrollToCur(true);
+$('#bPlay').onclick=togglePlay;
+$('#bPrev').onclick=()=>skip(-1);
+$('#bNext').onclick=()=>skip(1);
+$('#bBack').onclick=()=>{if(location.hash==='#leer')history.back();else closeBook()};
+addEventListener('popstate',()=>{if(!$('#rd').hidden&&location.hash!=='#leer')closeBook()});
+$('#bToc').onclick=openToc;
+$('#bSetL').onclick=$('#bSetR').onclick=$('#bKey').onclick=()=>openSet();
+addEventListener('keydown',e=>{if($('#rd').hidden||e.target.closest('input,select,textarea,dialog'))return;
+  if(e.code==='Space'){e.preventDefault();togglePlay()}else if(e.key==='ArrowRight')skip(1);else if(e.key==='ArrowLeft')skip(-1)});
+
+/* ---- hojas ---- */
+const D=$('#dlg');
+function dlg(html){$('#dlgBody').innerHTML=html;if(!D.open){try{D.showModal()}catch{D.setAttribute('open','')}}D.scrollTop=0}
+D.addEventListener('click',e=>{if(e.target===D||e.target.closest('[data-x]'))D.close()});
+function openToc(){
+  if(!P.book)return;
+  dlg(`<div class="shh"><h3>Capítulos</h3><button class="done" data-x>Listo</button></div>
+  <p class="note">${fmtN(P.book.chars)} caracteres · ≈ ${fmtMin(P.book.chars/CPS)} a 1× · leído ${Math.round(bookFrac()*100)} %</p>${costLine(P.book.chars,P.voice||'Chirp3-HD')}
+  <div>${P.ch.map((c,i)=>`<button class="ti${i===P.pos.ch?' cur':''}" data-ch="${i}"><span>${esc(c.title)}</span><small>${fmtMin(c.chars/CPS)}</small></button>`).join('')}</div>
+  <section class="sec"><button class="btn" id="prep">Preparar el audio del capítulo actual</button><p class="note">Sintetiza y guarda el capítulo completo para oírlo sin conexión o con la pantalla bloqueada sin cortes.</p></section>`);
+  D.querySelector('.ti.cur')?.scrollIntoView({block:'center'});
+  D.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{D.close();goChapter(+b.dataset.ch)});
+  $('#prep').onclick=e=>prepChapter(e.currentTarget);
+}
+async function prepChapter(btn){
+  if(!P.voice){toast(cfg.key?'Elige una voz en Ajustes.':'Falta tu clave de Google Cloud.');return}
+  const c=P.pos.ch,n=segsOf(c).length;let i=0,done=0,fail=null;
+  btn.disabled=true;
+  const worker=async()=>{while(i<n&&!fail){const r={c,k:i++};try{await synthRef(r)}catch(e){fail=e}done++;btn.textContent=`Preparando… ${done} de ${n}`}};
+  await Promise.all([worker(),worker(),worker()]);
+  btn.disabled=false;btn.textContent=fail?'Error: '+fail.message:'Capítulo listo para escuchar';ui.status();
+}
+$('#bRate').onclick=()=>{
+  const opts=[0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.75,2];
+  dlg(`<div class="shh"><h3>Velocidad</h3><button class="done" data-x>Listo</button></div>
+  <section class="sec"><div class="opts">${opts.map(v=>`<button class="btn${Math.abs(v-cfg.rate)<.001?' sel':''}" data-r="${v}">${v.toLocaleString('es-CL')}×</button>`).join('')}</div>
+  <p class="note">El cambio es instantáneo y no gasta caracteres: el audio se acelera en el teléfono, conservando el tono.</p></section>`);
+  D.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{setRate(+b.dataset.r);D.close()});
+};
+function setRate(v){cfg.rate=v;saveCfg();au.defaultPlaybackRate=au.playbackRate=v;ui.rate();ui.status()}
+$('#bSleep').onclick=()=>{
+  const cur=P.sleep;
+  dlg(`<div class="shh"><h3>Temporizador</h3><button class="done" data-x>Listo</button></div>
+  <section class="sec"><div class="opts">${[['','Apagado'],[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'60 min'],['ch','Fin del capítulo']].map(([v,l])=>`<button class="btn${(!cur&&v==='')||(cur?.mode==='ch'&&v==='ch')?' sel':''}" data-sl="${v}">${l}</button>`).join('')}</div>
+  <p class="note">La lectura se detiene al terminar el párrafo en curso. Funciona con la pantalla bloqueada porque el corte queda dentro del audio.</p></section>`);
+  D.querySelectorAll('[data-sl]').forEach(b=>b.onclick=()=>{const v=b.dataset.sl;setSleep(v==='ch'?'ch':v?+v:null);D.close()});
+};
+$('#bAa').onclick=()=>{
+  dlg(`<div class="shh"><h3>Texto</h3><button class="done" data-x>Listo</button></div>
+  <section class="sec"><h4>Tamaño de letra: <span id="fsv">${cfg.fs}</span> px</h4><input type="range" id="fs" min="15" max="28" step="1" value="${cfg.fs}"></section>
+  <section class="sec"><label class="ck"><input type="checkbox" id="aScroll" ${cfg.scroll?'checked':''}>Seguir la lectura con desplazamiento automático</label>
+  <h4 style="margin-top:12px">Resaltar</h4><select id="aHl"><option value="s"${cfg.hl==='s'?' selected':''}>Frase y párrafo</option><option value="p"${cfg.hl==='p'?' selected':''}>Solo el párrafo</option></select>
+  <p class="note">Con voces Chirp, el paso de frase a frase se calcula por longitud del texto; con Neural2, WaveNet y Standard es exacto.</p></section>`);
+  $('#fs').oninput=e=>{cfg.fs=+e.target.value;$('#fsv').textContent=cfg.fs;document.documentElement.style.setProperty('--fs',cfg.fs+'px');saveCfg()};
+  $('#aScroll').onchange=e=>{cfg.scroll=e.target.checked;saveCfg()};
+  $('#aHl').onchange=e=>{cfg.hl=e.target.value;saveCfg();hl()};
+};
+
+async function openSet(){
+  const m=monthKey(),u=cfg.usage[m]||{};
+  const rows=Object.entries(FAM).map(([k,f])=>{const n=u[k]||0;return`<tr><td>${f.l}</td><td class="n">${fmtN(n)}</td><td class="n">${fmtN(f.free)}</td><td class="n">${fmtUsd(Math.max(0,n-f.free)*f.usd/1e6)}</td></tr>`}).join('');
+  dlg(`<div class="shh"><h3>Ajustes</h3><button class="done" data-x>Listo</button></div>
+  <section class="sec"><h4>Clave API de Google Cloud</h4>
+    <input id="sKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza…" value="${esc(cfg.key)}">
+    <div class="row" style="margin-top:8px"><button class="btn" id="sShow">Mostrar</button><button class="btn pri" id="sTest">Guardar y probar</button></div>
+    <p class="note" id="sMsg">Queda guardada solo en este navegador.</p>
+    <p class="note">En Google Cloud, restríngela a la API Cloud Text-to-Speech y, en Sitios web, a <code>${esc(location.origin)}/*</code></p></section>
+  <section class="sec"><h4>Voz</h4><div class="row"><select id="sLang" aria-label="Idioma"><option>Cargando voces…</option></select></div>
+    <div class="row"><select id="sVoice" aria-label="Voz"></select></div>
+    <div class="row"><button class="btn" id="sPrev">Escuchar muestra</button></div>
+    <p class="note">Cada idioma guarda su voz; el libro usa la del idioma que declara su EPUB. Chirp 3 HD es la más natural y la más cara.</p></section>
+  <section class="sec"><h4>Lectura</h4>
+    <label class="ck"><input type="checkbox" id="sNorm" ${cfg.norm?'checked':''}>Leer en forma hablada las referencias bíblicas y abreviaturas (Rom 8:28, vv., cf., a.C.)</label>
+    <label class="ck"><input type="checkbox" id="sWake" ${cfg.wake?'checked':''}>Mantener la pantalla encendida mientras escucho</label>
+    <h4 style="margin-top:12px">Audio preparado por delante</h4>
+    <select id="sAhead">${[15,30,60,120].map(v=>`<option value="${v}"${cfg.ahead===v?' selected':''}>${v} minutos</option>`).join('')}</select>
+    <p class="note">Es lo que suena con la pantalla bloqueada sin volver a la app. Más minutos implica sintetizar antes, pero el audio queda guardado y no se paga dos veces.</p></section>
+  <section class="sec"><h4>Consumo de ${m} en este dispositivo</h4>
+    <table class="tbl"><thead><tr><th>Voces</th><th class="n">Usados</th><th class="n">Gratis/mes</th><th class="n">Costo est.</th></tr></thead><tbody>${rows}</tbody></table>
+    <p class="note">El tramo gratuito es por cuenta de facturación y lo comparten todas tus apps (también Lector). Esta tabla solo ve lo que gastó este dispositivo; la cifra oficial está en la consola de Google Cloud.</p></section>
+  <section class="sec"><h4>Almacenamiento</h4><p id="sSto" class="note" style="margin:0 0 10px">Calculando…</p>
+    <div class="row"><button class="btn bad" id="sClr">Borrar todo el audio guardado</button></div></section>`);
+  const key=$('#sKey');
+  $('#sShow').onclick=e=>{key.type=key.type==='password'?'text':'password';e.currentTarget.textContent=key.type==='password'?'Mostrar':'Ocultar'};
+  $('#sTest').onclick=async()=>{
+    cfg.key=cleanKey(key.value);key.value=cfg.key;saveCfg();$('#keyWarn').hidden=!!cfg.key;
+    if(!cfg.key){$('#sMsg').textContent='Pega la clave antes de probar.';return}
+    $('#sMsg').textContent='Probando…';
+    try{const v=await loadVoices(true);$('#sMsg').textContent=`Clave correcta: ${v.length} voces disponibles.`;await fillVoices(v);
+      if(P.book){P.voice=await pickVoice(P.book.lang);P.err='';ui.status()}}
+    catch(e){$('#sMsg').textContent=e.message}
+  };
+  $('#sNorm').onchange=e=>{cfg.norm=e.target.checked;saveCfg();if(P.book)invalidate()};
+  $('#sWake').onchange=e=>{cfg.wake=e.target.checked;saveCfg();if(cfg.wake&&P.want)wake();else relWake()};
+  $('#sAhead').onchange=e=>{cfg.ahead=+e.target.value;saveCfg();pump()};
+  $('#sClr').onclick=async()=>{if(!confirm('¿Borrar todo el audio guardado? Se volverá a sintetizar (y a cobrar) al escuchar.'))return;await DB.clearA();mem.clear();invalidate();storage()};
+  $('#sPrev').onclick=preview;
+  storage();
+  if(cfg.key)loadVoices().then(fillVoices).catch(e=>{$('#sLang').innerHTML='<option>Sin voces</option>';$('#sMsg').textContent=e.message});
+  else $('#sLang').innerHTML='<option>Primero guarda la clave</option>';
+}
+async function storage(){
+  const el=$('#sSto');if(!el)return;
+  const s=await DB.stats(P.book?.id).catch(()=>({n:0,bytes:0}));let extra='';
+  try{const est=await navigator.storage?.estimate?.();if(est?.quota)extra=` Espacio disponible para la app: ${(est.quota/1073741824).toFixed(1)} GB.`}catch{}
+  try{if(await navigator.storage?.persisted?.())extra+=' Almacenamiento persistente concedido.'}catch{}
+  el.textContent=`${fmtN(s.n)} fragmentos de audio · ${(s.bytes/1048576).toFixed(1)} MB.`+extra;
+}
+const langName=(()=>{let dn;try{dn=new Intl.DisplayNames(['es'],{type:'language'})}catch{}return c=>{try{return dn?dn.of(c):c}catch{return c}}})();
+async function fillVoices(V){
+  const sl=$('#sLang'),sv=$('#sVoice');if(!sl)return;
+  const langs=[...new Set(V.map(v=>v.l))].sort((a,b)=>langName(a).localeCompare(langName(b),'es'));
+  const bookPre=(P.book?.lang||'es').slice(0,2);
+  const curV=cfg.voices[bookPre]||P.voice;
+  let sel=(curV&&V.find(v=>v.n===curV)?.l)||langs.find(l=>l==='es-US'&&bookPre==='es')||langs.find(l=>l.startsWith(bookPre))||langs[0];
+  sl.innerHTML=langs.map(l=>`<option value="${esc(l)}"${l===sel?' selected':''}>${esc(langName(l))} (${esc(l)})</option>`).join('');
+  const fill=()=>{
+    const l=sl.value,pre=l.slice(0,2);
+    const list=V.filter(v=>v.l===l).sort((a,b)=>rank(a.n)-rank(b.n)||a.n.localeCompare(b.n));
+    const cur=cfg.voices[pre];
+    sv.innerHTML=list.map(v=>`<option value="${esc(v.n)}"${v.n===cur?' selected':''}>${esc(shortName(v.n))} · ${famLabel(v.n)} · ${v.g==='FEMALE'?'femenina':v.g==='MALE'?'masculina':'neutra'}</option>`).join('');
+  };
+  sl.onchange=fill;fill();
+  sv.onchange=()=>{
+    const pre=sl.value.slice(0,2);cfg.voices[pre]=sv.value;saveCfg();
+    if(P.book&&P.book.lang.startsWith(pre)&&P.voice!==sv.value){P.voice=sv.value;P.err='';invalidate();ui.status()}
+  };
+}
+const prevAu=new Audio();
+async function preview(){
+  const v=$('#sVoice')?.value;if(!v){toast('Elige una voz.');return}
+  prevAu.src=SILENT_URL;prevAu.play().catch(()=>{});
+  if(P.want)pause();
+  const es=v.startsWith('es');
+  try{const x=await synthOnce(v,[es?'Esta es la voz con la que Atril leerá tus libros. «En el principio era el Verbo», Juan uno, versículo uno.':'This is the voice Atril will use to read your books.'],false);
+    const u=URL.createObjectURL(new Blob([x.a],{type:'audio/mpeg'}));prevAu.src=u;await prevAu.play()}
+  catch(e){toast(e.message,6000)}
+}
+
+/* ================= Arranque ================= */
+document.documentElement.style.setProperty('--fs',cfg.fs+'px');
+ui.rate();ui.sleep();ui.play(false);
+if(!window.isSecureContext)toast('Abre Atril desde una dirección https (por ejemplo, GitHub Pages).',8000);
+if(location.hash==='#leer')history.replaceState(null,'',location.pathname);
+renderLib().then(async()=>{
+  // vuelve al último libro abierto en las últimas 12 horas
+  const books=await DB.all('books').catch(()=>[]);const last=books.sort((a,b)=>(b.last||0)-(a.last||0))[0];
+  if(last&&Date.now()-(last.last||0)<12*3600e3)openBook(last.id);
+});
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+window.__atril={normEs,sentences,parseMp3,P,cfg,mem,DB,parseEpub};
+}
+</script>
+</body>
+</html>
