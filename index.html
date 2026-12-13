@@ -100,16 +100,20 @@ input[type=password],input[type=text],select{width:100%;min-height:46px;padding:
 .btn.pri{background:var(--lea);color:#fff;border-color:var(--lea)}
 .btn.bad{color:#b3261e}
 label.ck{display:flex;align-items:center;gap:12px;min-height:46px}
-input[type=checkbox]{width:22px;height:22px;accent-color:var(--lea2);flex:none}
+input[type=checkbox],input[type=radio]{width:22px;height:22px;accent-color:var(--lea2);flex:none}
 input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
 .note{font-size:13px;color:var(--mute);margin:8px 0 0}
-.note code{font-size:12.5px;overflow-wrap:anywhere;color:var(--ink)}
 .tbl{width:100%;border-collapse:collapse;font-size:14px}
 .tbl th,.tbl td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tbl .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ti{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;text-align:left;padding:12px 2px;min-height:48px;border-bottom:1px solid var(--line)}
 .ti small{color:var(--mute);white-space:nowrap}
 .ti.cur{color:var(--acc);font-weight:700}
+label.fld{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:650;width:100%}
+.prog2{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:10px}
+.prog2 i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.dl{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid var(--line);color:var(--acc);font-weight:600;text-decoration:none;min-height:44px}
+.dl small{color:var(--mute);font-weight:400;white-space:nowrap}
 .opts{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
 .opts .btn.sel{background:var(--lea);color:#fff;border-color:var(--lea)}
 #toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 12px);transform:translate(-50%,-16px);opacity:0;z-index:60;background:var(--ink);color:var(--bg);padding:11px 16px;border-radius:12px;width:max-content;max-width:min(92vw,520px);font-size:14px;transition:opacity .25s,transform .25s;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.25)}
@@ -156,6 +160,7 @@ input[type=range]{width:100%;accent-color:var(--gold);min-height:36px}
     <button class="ic" id="bBack" aria-label="Biblioteca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
     <button class="ttl" id="bToc" aria-label="Capítulos"><small id="rBook"></small><span id="rCh"></span></button>
     <button class="ic aa" id="bAa" aria-label="Tamaño del texto">Aa</button>
+    <button class="ic" id="bRec" aria-label="Grabar MP3"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19.5h14"/></svg></button>
     <button class="ic" id="bSetR" aria-label="Ajustes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
   </header>
   <article id="txt" lang="es"></article>
@@ -198,8 +203,8 @@ const ICON={
   moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   dots:'<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>'
 };
-// MP3 silencioso de 0,3 s (MPEG-2, 24 kHz, mono): desbloquea el audio de iOS dentro del toque del usuario
-const SILENT_B64='//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExAAAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
+// MP3 silencioso de 0,25 s: desbloquea el audio de iOS dentro del toque del usuario
+const SILENT_B64='//NExAAAAANIAAAAAExBTUUzLjEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExFMAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKYAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVTEFNRTMu//NExKwAAANIAAAAADEwMFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV//NExKwAAANIAAAAAFVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVVV';
 const SILENT_URL='data:audio/mpeg;base64,'+SILENT_B64;
 
 /* ================= Ajustes ================= */
@@ -219,7 +224,7 @@ const DB=(()=>{
       d.createObjectStore('audio',{keyPath:'k'});       // audio sintetizado
       d.createObjectStore('asz',{keyPath:'k'}).createIndex('b','b');  // tamaño de cada audio, por libro
     };
-    r.onsuccess=()=>ok(r.result);r.onerror=()=>{p=null;ko(r.error)};
+    r.onsuccess=()=>ok(r.result);r.onerror=()=>ko(r.error);
   }));
   const run=(st,mode,f)=>open().then(d=>new Promise((ok,ko)=>{
     const t=d.transaction(st,mode);let r;
@@ -234,6 +239,7 @@ const DB=(()=>{
     all:s=>run(s,'readonly',o=>o.getAll()),
     putA:e=>run(['audio','asz'],'readwrite',([a,z])=>{a.put({k:e.k,a:e.a.buffer.slice(e.a.byteOffset,e.a.byteOffset+e.a.byteLength),d:e.d,t:e.t});z.put({k:e.k,b:e.b,n:e.n})}),
     getA:k=>run('audio','readonly',o=>o.get(k)),
+    hasA:k=>run('asz','readonly',o=>o.count(k)),
     delBook:b=>run(['audio','asz'],'readwrite',([a,z])=>{const c=z.index('b').openKeyCursor(IDBKeyRange.only(b));c.onsuccess=()=>{const x=c.result;if(x){a.delete(x.primaryKey);z.delete(x.primaryKey);x.continue()}}}),
     clearA:()=>run(['audio','asz'],'readwrite',([a,z])=>{a.clear();z.clear()}),
     stats:b=>run('asz','readonly',o=>{const acc={n:0,bytes:0,bn:0,bb:0};const c=o.openCursor();
@@ -332,7 +338,7 @@ function normEs(s){
 }
 // abreviaturas que no cierran oración; las de DIG solo cuando sigue un número
 const NOSPLIT=new Set('sr sra srta sres dr dra drs lic ing prof sto sta st cf cfr vs ed eds trad ej ibid op cit mr mrs ms jr ca aprox mons fr pbro'.split(' '));
-const DIG=new Set('p pp v vv cap caps no num vol vols art fig col cols n ss s no'.split(' '));
+const DIG=new Set('p pp v vv cap caps no num vol vols art fig col cols n ss s nº'.split(' '));
 function sentences(t){
   const out=[];let st=0,m;const re=/[.!?…]+[»"”’)\]]*\s+/g;
   while((m=re.exec(t))){
@@ -510,6 +516,56 @@ function parseMp3(u){
 function cat(arr){const n=arr.reduce((a,b)=>a+b.byteLength,0),o=new Uint8Array(n);let p=0;for(const a of arr){o.set(a,p);p+=a.byteLength}return o}
 const SILENT=parseMp3(Uint8Array.from(atob(SILENT_B64),c=>c.charCodeAt(0)));
 
+/* ================= Archivo MP3 para guardar ================= */
+const be32=v=>[v>>>24&255,v>>>16&255,v>>>8&255,v&255];
+const ss32=v=>[v>>>21&127,v>>>14&127,v>>>7&127,v&127];        // entero «syncsafe» del encabezado ID3
+const asc=s=>{const a=new Uint8Array(s.length);for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i)&255;return a};
+const t16=s=>{const a=new Uint8Array(3+s.length*2);a[0]=1;a[1]=0xFF;a[2]=0xFE;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a[3+2*i]=c&255;a[4+2*i]=c>>8}return a};
+const fr=(id,body)=>{const h=new Uint8Array(10);h.set(asc(id));h.set(be32(body.length),4);return cat([h,body])};
+// Etiqueta ID3v2.3: título, autor, álbum, pista, portada y, si hay varios capítulos, marcas CHAP/CTOC
+function id3(m){
+  const F=[];
+  if(m.title)F.push(fr('TIT2',t16(m.title)));
+  if(m.artist)F.push(fr('TPE1',t16(m.artist)));
+  if(m.album)F.push(fr('TALB',t16(m.album)));
+  if(m.track)F.push(fr('TRCK',t16(m.track)));
+  F.push(fr('TCON',t16('Audiolibro')));
+  if(m.cover?.data)F.push(fr('APIC',cat([new Uint8Array([0]),asc((m.cover.type||'image/jpeg')+'\0'),new Uint8Array([3,0]),new Uint8Array(m.cover.data)])));
+  if(m.chaps?.length>1){
+    m.chaps.forEach((c,i)=>F.push(fr('CHAP',cat([asc('ch'+i+'\0'),new Uint8Array([...be32(c.s),...be32(c.e),255,255,255,255,255,255,255,255]),fr('TIT2',t16(c.t))]))));
+    const n=Math.min(255,m.chaps.length);
+    F.push(fr('CTOC',cat([asc('toc\0'),new Uint8Array([3,n]),...m.chaps.slice(0,n).map((_,i)=>asc('ch'+i+'\0')),fr('TIT2',t16(m.album||'Índice'))])));
+  }
+  const body=cat(F),h=new Uint8Array(10);h.set(asc('ID3'));h[3]=3;h.set(ss32(body.length),6);
+  return cat([h,body]);
+}
+// Cuenta los cuadros del audio unido y detecta si la tasa es variable
+function scanMp3(parts){
+  let n=0,first=null,br=-1,vbr=false,bytes=0;
+  for(const u of parts){let i=0;
+    while(i+4<=u.length){const h=hdr(u,i);if(!h){i++;continue}
+      if(!first)first=u.slice(i,i+4);const b=u[i+2]>>4;if(br<0)br=b;else if(b!==br)vbr=true;n++;i+=h.len}
+    bytes+=u.length}
+  return{n,first,vbr,bytes};
+}
+// Cuadro Info (o Xing si la tasa varía): permite que los reproductores muestren la duración exacta
+function infoFrame(f0,frames,bytes,vbr){
+  const ver=(f0[1]>>3)&3,mono=((f0[3]>>6)&3)===3,side=ver===3?(mono?17:32):(mono?9:17);
+  const tbl=ver===3?BR1:BR2,sr=SRT[ver][(f0[2]>>2)&3],spf=ver===3?1152:576;
+  let bi=f0[2]>>4,len=0;
+  for(;bi<15;bi++){len=Math.floor(spf/8*tbl[bi]*1000/sr);if(len>=4+side+16)break}
+  if(bi>=15)return new Uint8Array(0);
+  const f=new Uint8Array(len);
+  f[0]=0xFF;f[1]=f0[1]|1;f[2]=(bi<<4)|(f0[2]&0x0D);f[3]=f0[3];
+  const o=4+side;f.set(asc(vbr?'Xing':'Info'),o);f.set(be32(3),o+4);f.set(be32(frames),o+8);f.set(be32(bytes+len),o+12);
+  return f;
+}
+function mp3Blob(parts,meta){
+  const s=scanMp3(parts),info=s.first?infoFrame(s.first,s.n,s.bytes,s.vbr):new Uint8Array(0);
+  return new Blob([id3(meta),info,...parts],{type:'audio/mpeg'});
+}
+const fname=s=>(s.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,90)||'Atril');
+
 /* ================= Google Cloud Text-to-Speech ================= */
 const API='https://texttospeech.googleapis.com';
 const FAM={chirp:{l:'Chirp 3 HD',free:1e6,usd:30},neural2:{l:'Neural2 y Polyglot',free:1e6,usd:16},wavenet:{l:'WaveNet y Standard',free:4e6,usd:4},studio:{l:'Studio',free:1e6,usd:160}};
@@ -523,27 +579,21 @@ function count(voice,n){
   const m=monthKey(),u=cfg.usage[m]||(cfg.usage[m]={}),f=family(voice);u[f]=(u[f]||0)+n;
   const ks=Object.keys(cfg.usage).sort();while(ks.length>6)delete cfg.usage[ks.shift()];saveCfg();
 }
-// La clave se limpia de espacios y saltos de línea que suelen colarse al pegarla desde Notas o un correo
-const cleanKey=s=>String(s||'').replace(/[\s\u200b\ufeff]+/g,'');
 function apiErr(st,msg){
   let t='Google respondió: '+msg;
   if(/API key not valid|API_KEY_INVALID/i.test(msg))t='La clave API no es válida. Revísala en Ajustes.';
   else if(st===403&&/has not been used|is disabled|SERVICE_DISABLED/i.test(msg))t='La API Cloud Text-to-Speech no está habilitada en tu proyecto de Google Cloud.';
-  else if(st===403&&/referer|referrer/i.test(msg))t='La clave tiene restricción de sitios web y esta dirección no está autorizada. En Google Cloud, añade '+location.origin+'/* a los sitios permitidos.';
+  else if(st===403&&/referer|referrer/i.test(msg))t='La clave tiene restricción de sitios web y esta dirección no está autorizada.';
   else if(st===403&&/billing/i.test(msg))t='Tu proyecto de Google Cloud no tiene la facturación activa.';
-  else if(st===403&&/API_KEY_SERVICE_BLOCKED|are blocked/i.test(msg))t='La clave no tiene permiso para la API Cloud Text-to-Speech: revisa sus restricciones de API en Google Cloud.';
   else if(st===403)t='Google rechazó la clave: '+msg;
-  else if(st===429)t='Google limitó las solicitudes por cuota. Espera un minuto y vuelve a intentar.';
   const e=new Error(t);e.status=st;e.raw=msg;e.fatal=st===400&&/key/i.test(msg)||st===401||st===403;return e;
 }
 async function gapi(path,body){
-  const key=cleanKey(cfg.key);
-  if(!key){const e=new Error('Falta tu clave de Google Cloud: ábrela en Ajustes.');e.fatal=true;e.nokey=true;throw e}
-  const init=body?{method:'POST',headers:{'Content-Type':'application/json; charset=utf-8'},body:JSON.stringify(body)}:{};
+  if(!cfg.key){const e=new Error('Falta tu clave de Google Cloud: ábrela en Ajustes.');e.fatal=true;e.nokey=true;throw e}
   for(let a=0;;a++){
     let r;
-    try{r=await fetch(API+path+'?key='+encodeURIComponent(key),init)}
-    catch{if(a<3){await wait(800*2**a);continue}throw new Error(navigator.onLine===false?'Sin conexión a internet.':'No pude conectar con Google. Revisa la conexión; si persiste, confirma que abriste Atril desde su dirección https.')}
+    try{r=await fetch(API+path+'?key='+encodeURIComponent(cfg.key),body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})}
+    catch{if(a<3){await wait(800*2**a);continue}throw new Error(navigator.onLine===false?'Sin conexión a internet.':'No pude conectar con Google.')}
     if(r.ok)return r.json();
     const j=await r.json().catch(()=>({})),msg=j.error?.message||r.statusText||('HTTP '+r.status);
     if((r.status===429||r.status>=500)&&a<4){await wait(1000*2**a);continue}
@@ -599,7 +649,7 @@ async function hash(s){
 
 /* ================= Motor de lectura ================= */
 const au=$('#au');
-const P={book:null,ch:[],segs:new Map(),pos:{ch:0,b:0,s:0},cur:null,win:null,want:false,sw:false,tok:0,lastI:-1,
+const P={book:null,ch:[],segs:new Map(),pos:{ch:0,b:0,s:0},cur:null,win:null,want:false,quiet:0,tok:0,lastI:-1,
   voice:'',sleep:null,zip:null,view:-1,coverUrl:'',userAt:0,saved:0,run:0,pumping:false,again:false,unl:false,err:''};
 const mem=new Map(),inflight=new Map();
 const vk=()=>P.voice+'|'+(cfg.norm?1:0);
@@ -695,13 +745,14 @@ function startWin(from,off=0){
   }
   if(!refs.length)return false;
   const url=URL.createObjectURL(new Blob(refs.map(x=>ready(seg(x)).a),{type:'audio/mpeg'}));
-  const old=P.win;P.win={refs,st,t,url,cap,next:r};P.lastI=-1;P.sw=true;
+  const old=P.win;P.win={refs,st,t,url,cap,next:r};P.lastI=-1;P.nwin=(P.nwin||0)+1;hush();
   au.src=url;au.defaultPlaybackRate=au.playbackRate=cfg.rate;
   if(off>0.05){const go=()=>{try{au.currentTime=off}catch{}};au.readyState>=1?go():au.addEventListener('loadedmetadata',go,{once:true})}
   if(old)setTimeout(()=>URL.revokeObjectURL(old.url),4000);
   return true;
 }
-function playWin(){au.play().then(()=>{P.sw=false;ui.play(true);wake()}).catch(err=>{P.sw=false;if(err?.name==='AbortError')return;P.want=false;ui.play(false);toast('iOS bloqueó el audio: toca ▶ otra vez.')})}
+const hush=()=>{P.quiet=performance.now()+900};  // ignora los «pause» que dispara el propio cambio de fuente
+function playWin(){au.play().then(()=>{ui.play(true);wake()}).catch(err=>{if(err?.name==='AbortError')return;P.want=false;ui.play(false);toast('iOS bloqueó el audio: toca ▶ otra vez.')})}
 async function playFrom(r,sj=0){
   if(!r)return;
   const tok=++P.tok;P.want=true;P.cur=r;
@@ -715,8 +766,8 @@ async function playFrom(r,sj=0){
 }
 function maybeExtend(i,within){
   const W=P.win;if(!W||W.cap||document.hidden||!P.want||!W.next)return;
-  let r=W.next,n=0;while(r&&n<12&&ready(seg(r))){n++;r=nextRef(r)}
-  if(!n||(W.t-au.currentTime>600&&n<12))return;
+  let r=W.next,n=0;while(r&&n<4&&ready(seg(r))){n++;r=nextRef(r)}
+  if(!n||(W.t-au.currentTime>600&&n<4)||within>0.6)return;
   if(startWin(W.refs[i],within))playWin();
 }
 function onEnded(){
@@ -748,7 +799,7 @@ function resume(){
 function togglePlay(){
   if(P.want){pause();return}
   if(!cfg.key){toast('Primero pega tu clave de Google Cloud.');openSet();return}
-  if(!P.unl&&!P.win){P.unl=true;P.sw=true;au.src=SILENT_URL;au.play().catch(()=>{})}  // desbloqueo dentro del toque
+  if(!P.unl&&!P.win){P.unl=true;hush();au.src=SILENT_URL;au.play().catch(()=>{})}  // desbloqueo dentro del toque
   resume();
 }
 function skip(d){
@@ -760,8 +811,8 @@ function skip(d){
   else{const g=seg(r);P.cur=r;P.win=null;if(P.view!==r.c)renderChapter(r.c);setPos(r.c,g.b,g.s0,true);scrollToCur(true)}
 }
 function invalidate(){ // cambió la voz o la normalización: el audio unido ya no corresponde
-  const was=P.want;P.tok++;P.win=null;P.sw=true;au.pause();au.removeAttribute('src');au.load();P.sw=false;
-  if(was)playFrom(refAt(P.pos),Math.max(0,P.pos.s-seg(refAt(P.pos)).s0));
+  const was=P.want;P.want=false;P.tok++;P.win=null;hush();au.pause();au.removeAttribute('src');au.load();
+  if(was&&P.book){const r=refAt(P.pos);playFrom(r,Math.max(0,P.pos.s-seg(r).s0))}else ui.play(false);
 }
 function setSleep(m){
   P.sleep=m==='ch'?{mode:'ch',c:P.pos.ch}:m?{mode:'min',until:Date.now()+m*60000}:null;ui.sleep();
@@ -779,9 +830,8 @@ au.addEventListener('timeupdate',()=>{
   msPos();
 });
 au.addEventListener('ended',onEnded);
-au.addEventListener('playing',()=>{P.sw=false});
-au.addEventListener('pause',()=>{if(P.sw||au.ended)return;if(P.want){P.want=false;ui.play(false);saveSoon(true);relWake()}});
-au.addEventListener('play',()=>{if(!P.sw&&!P.want&&P.win&&au.src===P.win.url){P.want=true;ui.play(true);pump()}});
+au.addEventListener('pause',()=>{if(performance.now()<P.quiet||au.ended)return;if(P.want){P.want=false;ui.play(false);saveSoon(true);relWake()}});
+au.addEventListener('play',()=>{if(performance.now()<P.quiet)return;if(!P.want&&P.win&&au.src===P.win.url){P.want=true;ui.play(true);pump()}});
 
 /* ---- posición, resaltado y progreso ---- */
 let hlP=null,hlS=null;
@@ -854,7 +904,11 @@ async function wake(){if(!cfg.wake||wl||!navigator.wakeLock||document.hidden)ret
 function relWake(){try{wl?.release()}catch{}wl=null}
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden){saveSoon(true);return}
-  if(P.want&&au.paused&&!P.sw){P.want=false;ui.play(false)}  // iOS detuvo el audio en segundo plano
+  // iOS detuvo el audio en segundo plano: se deja en pausa, en el párrafo que seguía
+  if(P.want&&P.win&&au.src===P.win.url&&au.paused&&performance.now()>P.quiet){
+    const nx=au.ended?P.win.next:null;P.want=false;ui.play(false);
+    if(nx){const g=seg(nx);P.cur=nx;P.win=null;setPos(nx.c,g.b,g.s0,true)}
+  }
   if(P.want)wake();hl();ui.status();
 });
 
@@ -866,7 +920,7 @@ const ui={
   status(){
     const el=$('#st');if(!el||!P.book)return;
     if(!cfg.key){el.textContent='Configura tu clave de Google en Ajustes';return}
-    if(!P.voice){el.textContent=P.err||'Elige una voz en Ajustes';return}
+    if(!P.voice){el.textContent='Elige una voz en Ajustes';return}
     if(P.err&&!P.want){el.textContent=P.err;return}
     const a=aheadSec();
     el.textContent=shortName(P.voice)+' · '+famLabel(P.voice)+(P.want||a>0?' · '+(a>=60?fmtMin(a)+' de audio listo':'preparando…'):'');
@@ -912,8 +966,9 @@ async function bookMenu(id){
   const s=await DB.stats(id).catch(()=>({bn:0,bb:0}));
   dlg(`<div class="shh"><h3>${esc(b.title)}</h3><button class="done" data-x>Listo</button></div>
   <section class="sec"><p class="note" style="margin:0">${esc(b.author||'Autor desconocido')} · ${b.nch} capítulos · ${fmtN(b.chars)} caracteres · ≈ ${fmtMin(b.chars/CPS)} a 1×</p>${costLine(b.chars,P.voice||'Chirp3-HD')}</section>
-  <section class="sec"><div class="row"><button class="btn pri" id="mOpen">Abrir</button><button class="btn" id="mAud">Borrar su audio (${(s.bb/1048576).toFixed(1)} MB)</button><button class="btn bad" id="mDel">Eliminar libro</button></div></section>`);
+  <section class="sec"><div class="row"><button class="btn pri" id="mOpen">Abrir</button><button class="btn" id="mRec">Grabar MP3…</button><button class="btn" id="mAud">Borrar su audio (${(s.bb/1048576).toFixed(1)} MB)</button><button class="btn bad" id="mDel">Eliminar libro</button></div></section>`);
   $('#mOpen').onclick=()=>{$('#dlg').close();openBook(id)};
+  $('#mRec').onclick=async()=>{$('#dlg').close();await openBook(id);openRec()};
   $('#mAud').onclick=async()=>{await DB.delBook(id);mem.clear();toast('Audio del libro borrado.');$('#dlg').close()};
   $('#mDel').onclick=async()=>{
     if(!confirm('¿Eliminar «'+b.title+'» y su audio de este iPhone?'))return;
@@ -946,7 +1001,7 @@ async function openBook(id){
   P.voice=await pickVoice(b.lang);ui.status();media();
 }
 function closeBook(){
-  if(P.want)pause();saveSoon(true);
+  if(P.want)pause();saveSoon(true);if(R.run){R.stop=true;toast('Grabación detenida; lo sintetizado queda guardado.')}
   $('#rd').hidden=true;$('#lib').hidden=false;window.scrollTo(0,0);renderLib();
 }
 async function pickVoice(lang){
@@ -1011,7 +1066,8 @@ function openToc(){
   dlg(`<div class="shh"><h3>Capítulos</h3><button class="done" data-x>Listo</button></div>
   <p class="note">${fmtN(P.book.chars)} caracteres · ≈ ${fmtMin(P.book.chars/CPS)} a 1× · leído ${Math.round(bookFrac()*100)} %</p>${costLine(P.book.chars,P.voice||'Chirp3-HD')}
   <div>${P.ch.map((c,i)=>`<button class="ti${i===P.pos.ch?' cur':''}" data-ch="${i}"><span>${esc(c.title)}</span><small>${fmtMin(c.chars/CPS)}</small></button>`).join('')}</div>
-  <section class="sec"><button class="btn" id="prep">Preparar el audio del capítulo actual</button><p class="note">Sintetiza y guarda el capítulo completo para oírlo sin conexión o con la pantalla bloqueada sin cortes.</p></section>`);
+  <section class="sec"><div class="row"><button class="btn" id="prep">Preparar el audio del capítulo actual</button><button class="btn" id="tRec">Grabar en MP3…</button></div><p class="note">Preparar sintetiza y guarda el capítulo para oírlo sin conexión o con la pantalla bloqueada. Grabar crea archivos MP3 que puedes guardar en Archivos.</p></section>`);
+  $('#tRec').onclick=openRec;
   D.querySelector('.ti.cur')?.scrollIntoView({block:'center'});
   D.querySelectorAll('[data-ch]').forEach(b=>b.onclick=()=>{D.close();goChapter(+b.dataset.ch)});
   $('#prep').onclick=e=>prepChapter(e.currentTarget);
@@ -1024,6 +1080,119 @@ async function prepChapter(btn){
   await Promise.all([worker(),worker(),worker()]);
   btn.disabled=false;btn.textContent=fail?'Error: '+fail.message:'Capítulo listo para escuchar';ui.status();
 }
+/* ---- grabar en MP3 ---- */
+const R={run:false,stop:false,book:'',files:[],urls:[],done:0,total:0,msg:'',c0:0,c1:0,one:false};
+let wlR=null;
+async function keepAwake(on){try{if(on&&navigator.wakeLock&&!wlR)wlR=await navigator.wakeLock.request('screen');else if(!on&&wlR){await wlR.release();wlR=null}}catch{}}
+function recClear(){R.urls.forEach(u=>URL.revokeObjectURL(u));R.urls=[];R.files=[]}
+function openRec(){
+  if(!P.book)return;
+  if(R.book!==P.book.id&&!R.run){recClear();R.msg='';R.c0=R.c1=P.pos.ch;R.one=false}
+  const opts=P.ch.map((c,i)=>`<option value="${i}">${i+1}. ${esc(c.title.slice(0,70))}</option>`).join('');
+  dlg(`<div class="shh"><h3>Grabar en MP3</h3><button class="done" data-x>Listo</button></div>
+  <section class="sec"><div class="row"><label class="fld">Desde<select id="rFrom">${opts}</select></label></div>
+    <div class="row"><label class="fld">Hasta<select id="rTo">${opts}</select></label></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="rCur">Capítulo actual</button><button class="btn" id="rAll">Libro completo</button></div>
+    <label class="ck" style="margin-top:6px"><input type="radio" name="rm" value="ch"${R.one?'':' checked'}>Un archivo por capítulo</label>
+    <label class="ck"><input type="radio" name="rm" value="one"${R.one?' checked':''}>Un solo archivo con marcas de capítulo</label>
+    <p class="note" id="rSum">Calculando…</p></section>
+  <section class="sec"><div class="row"><button class="btn pri" id="rGo">Grabar</button><button class="btn" id="rStop" hidden>Detener</button></div>
+    <div class="prog2" id="rBar" hidden><i></i></div><p class="note" id="rMsg"></p><div id="rOut"></div></section>`);
+  const f=$('#rFrom'),t=$('#rTo');f.value=R.c0;t.value=R.c1;
+  const sync=()=>{if(R.run)return;R.c0=Math.min(+f.value,+t.value);R.c1=Math.max(+f.value,+t.value);R.one=D.querySelector('[name=rm]:checked').value==='one';recSum()};
+  f.onchange=t.onchange=sync;D.querySelectorAll('[name=rm]').forEach(x=>x.onchange=sync);
+  $('#rCur').onclick=()=>{f.value=t.value=P.pos.ch;sync()};
+  $('#rAll').onclick=()=>{f.value=0;t.value=P.ch.length-1;sync()};
+  $('#rGo').onclick=recGo;$('#rStop').onclick=()=>{R.stop=true;R.msg='Deteniendo…';recUI()};
+  recUI();recSum();
+}
+function recUI(){
+  const go=$('#rGo');if(!go)return;
+  const busy=R.run&&R.book===P.book?.id;
+  go.hidden=busy;$('#rStop').hidden=!busy;
+  for(const el of D.querySelectorAll('#rFrom,#rTo,[name=rm],#rCur,#rAll'))el.disabled=R.run;
+  $('#rBar').hidden=!busy;$('#rBar i').style.width=(R.total?R.done/R.total*100:0).toFixed(1)+'%';
+  $('#rMsg').textContent=R.book===P.book?.id?R.msg:'';
+  const out=$('#rOut');
+  if(R.files.length&&R.book===P.book?.id&&!R.run){
+    const mbf=n=>(n/1048576).toLocaleString('es-CL',{minimumFractionDigits:1,maximumFractionDigits:1})+' MB',mb=R.files.reduce((a,x)=>a+x.size,0);
+    out.innerHTML=`<div class="row" style="margin-top:10px"><button class="btn pri" id="rSave">Guardar ${R.files.length>1?R.files.length+' archivos':'el archivo'} MP3 (${mbf(mb)})</button></div>
+      <p class="note">En el iPhone se abre la hoja de compartir: elige «Guardar en Archivos». También puedes tocar cada archivo para descargarlo.</p>
+      ${R.files.map((x,i)=>`<a class="dl" href="${R.urls[i]}" download="${esc(x.name)}"><span>${esc(x.name)}</span><small>${mbf(x.size)}</small></a>`).join('')}`;
+    $('#rSave').onclick=recSave;
+  }else out.innerHTML='';
+}
+let sumTok=0;
+async function recSum(){
+  const el=$('#rSum');if(!el||!P.book)return;
+  const tok=++sumTok,c0=R.c0,c1=R.c1;let chars=0,todo=0,n=0;
+  if(!P.voice){el.textContent=cfg.key?'Elige una voz en Ajustes.':'Falta tu clave de Google Cloud: ábrela en Ajustes.';return}
+  for(let c=c0;c<=c1;c++)for(let k=0;k<segsOf(c).length;k++){
+    const g=seg({c,k}),key=await keyFor(g);if(tok!==sumTok)return;
+    const L=ulen(pieces(g).join(' '));chars+=L;n++;
+    if(!mem.has(key)&&!(await DB.hasA(key).catch(()=>0)))todo+=L;
+    if(tok!==sumTok)return;
+  }
+  const fam=FAM[family(P.voice)],nc=c1-c0+1;
+  el.textContent=`${nc} capítulo${nc>1?'s':''} · ${fmtN(chars)} caracteres · ≈ ${fmtMin(chars/CPS)} de audio. `+
+    (todo?`Falta sintetizar ${fmtN(todo)} caracteres con ${shortName(P.voice)} (${famLabel(P.voice)}): ${fmtUsd(todo*fam.usd/1e6)} si ya agotaste el tramo gratuito del mes.`:'Todo ya está sintetizado: grabar no gasta caracteres.')+
+    ' El MP3 queda a velocidad normal; tu reproductor puede acelerarlo.';
+}
+async function recGo(){
+  if(R.run)return;
+  if(!P.voice){toast(cfg.key?'Elige una voz en Ajustes.':'Falta tu clave de Google Cloud.');return}
+  if(P.want)pause();
+  recClear();
+  const voice=P.voice,bk=P.book,c0=R.c0,c1=R.c1,one=R.one;
+  const refs=[];for(let c=c0;c<=c1;c++)for(let k=0;k<segsOf(c).length;k++)refs.push({c,k});
+  Object.assign(R,{run:true,stop:false,book:bk.id,done:0,total:refs.length,msg:'Sintetizando…'});recUI();keepAwake(true);
+  let i=0,fail=null;
+  const worker=async()=>{while(i<refs.length&&!fail&&!R.stop){
+    if(P.voice!==voice||P.book?.id!==bk.id){fail=new Error('Cambió la voz o el libro: la grabación se detuvo.');break}
+    const r=refs[i++];try{await synthRef(r)}catch(e){fail=e}
+    R.done++;R.msg=`Sintetizando: ${R.done} de ${R.total} fragmentos`;recUI();
+  }};
+  await Promise.all([worker(),worker(),worker()]);
+  if(fail||R.stop){
+    R.run=false;keepAwake(false);
+    R.msg=(fail?fail.message+' ':'Grabación detenida. ')+'Lo ya sintetizado queda guardado: al volver a pulsar Grabar, sigue desde ahí.';
+    recUI();recSum();return;
+  }
+  R.msg='Armando el MP3…';recUI();
+  try{
+    const cover=bk.cover?{data:bk.cover,type:bk.coverType}:null,chs=[];
+    for(let c=c0;c<=c1;c++){const parts=[];let d=0;
+      for(let k=0;k<segsOf(c).length;k++){const e=await loadCached({c,k});if(!e)throw new Error('Falta un fragmento de audio; pulsa Grabar otra vez.');parts.push(e.a);d+=e.d}
+      chs.push({c,parts,d});}
+    const pad=n=>String(n).padStart(String(P.ch.length).length,'0');
+    if(one){
+      let t=0;const chaps=chs.map(x=>{const s=Math.round(t*1000);t+=x.d;return{t:P.ch[x.c].title,s,e:Math.round(t*1000)}});
+      const whole=c0===0&&c1===P.ch.length-1;
+      const title=whole?bk.title:`${bk.title} (capítulos ${c0+1} a ${c1+1})`;
+      const blob=mp3Blob(chs.flatMap(x=>x.parts),{title,artist:bk.author,album:bk.title,cover,chaps});
+      R.files=[new File([blob],fname(title)+'.mp3',{type:'audio/mpeg'})];
+    }else{
+      R.files=chs.map(x=>{const ct=P.ch[x.c].title;
+        const blob=mp3Blob(x.parts,{title:ct,artist:bk.author,album:bk.title,track:`${x.c+1}/${P.ch.length}`,cover});
+        return new File([blob],fname(`${bk.title} - ${pad(x.c+1)} - ${ct}`)+'.mp3',{type:'audio/mpeg'})});
+    }
+    R.urls=R.files.map(f=>URL.createObjectURL(f));
+    const tot=chs.reduce((a,x)=>a+x.d,0);
+    R.msg=`Listo: ${fmtMin(tot)} de audio.`;
+    if(!D.open)toast('MP3 listo: abre «Grabar MP3» para guardarlo.',6000);
+  }catch(e){R.msg=e.message}
+  R.run=false;keepAwake(false);recUI();recSum();ui.status();
+}
+async function recSave(){
+  const fs=R.files;if(!fs.length)return;
+  try{
+    if(navigator.canShare&&navigator.canShare({files:fs})){await navigator.share({files:fs,title:P.book?.title||'Atril'});return}
+  }catch(e){if(e?.name==='AbortError')return;toast('No se abrió la hoja de compartir: toca cada archivo para descargarlo.',6000);return}
+  // sin hoja de compartir (computador): descarga directa
+  D.querySelectorAll('a.dl').forEach((a,i)=>setTimeout(()=>a.click(),i*400));
+}
+$('#bRec').onclick=openRec;
+
 $('#bRate').onclick=()=>{
   const opts=[0.8,0.9,1,1.1,1.2,1.3,1.4,1.5,1.75,2];
   dlg(`<div class="shh"><h3>Velocidad</h3><button class="done" data-x>Listo</button></div>
@@ -1057,8 +1226,7 @@ async function openSet(){
   <section class="sec"><h4>Clave API de Google Cloud</h4>
     <input id="sKey" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="AIza…" value="${esc(cfg.key)}">
     <div class="row" style="margin-top:8px"><button class="btn" id="sShow">Mostrar</button><button class="btn pri" id="sTest">Guardar y probar</button></div>
-    <p class="note" id="sMsg">Queda guardada solo en este navegador.</p>
-    <p class="note">En Google Cloud, restríngela a la API Cloud Text-to-Speech y, en Sitios web, a <code>${esc(location.origin)}/*</code></p></section>
+    <p class="note" id="sMsg">Queda guardada solo en este navegador. En Google Cloud, restríngela a la API Cloud Text-to-Speech y a la dirección de esta página.</p></section>
   <section class="sec"><h4>Voz</h4><div class="row"><select id="sLang" aria-label="Idioma"><option>Cargando voces…</option></select></div>
     <div class="row"><select id="sVoice" aria-label="Voz"></select></div>
     <div class="row"><button class="btn" id="sPrev">Escuchar muestra</button></div>
@@ -1077,9 +1245,7 @@ async function openSet(){
   const key=$('#sKey');
   $('#sShow').onclick=e=>{key.type=key.type==='password'?'text':'password';e.currentTarget.textContent=key.type==='password'?'Mostrar':'Ocultar'};
   $('#sTest').onclick=async()=>{
-    cfg.key=cleanKey(key.value);key.value=cfg.key;saveCfg();$('#keyWarn').hidden=!!cfg.key;
-    if(!cfg.key){$('#sMsg').textContent='Pega la clave antes de probar.';return}
-    $('#sMsg').textContent='Probando…';
+    cfg.key=key.value.trim();saveCfg();$('#keyWarn').hidden=!!cfg.key;$('#sMsg').textContent='Probando…';
     try{const v=await loadVoices(true);$('#sMsg').textContent=`Clave correcta: ${v.length} voces disponibles.`;await fillVoices(v);
       if(P.book){P.voice=await pickVoice(P.book.lang);P.err='';ui.status()}}
     catch(e){$('#sMsg').textContent=e.message}
@@ -1107,7 +1273,7 @@ async function fillVoices(V){
   const bookPre=(P.book?.lang||'es').slice(0,2);
   const curV=cfg.voices[bookPre]||P.voice;
   let sel=(curV&&V.find(v=>v.n===curV)?.l)||langs.find(l=>l==='es-US'&&bookPre==='es')||langs.find(l=>l.startsWith(bookPre))||langs[0];
-  sl.innerHTML=langs.map(l=>`<option value="${esc(l)}"${l===sel?' selected':''}>${esc(langName(l))} (${esc(l)})</option>`).join('');
+  sl.innerHTML=langs.map(l=>`<option value="${esc(l)}"${l===sel?' selected':''}>${esc(langName(l))} — ${esc(l)}</option>`).join('');
   const fill=()=>{
     const l=sl.value,pre=l.slice(0,2);
     const list=V.filter(v=>v.l===l).sort((a,b)=>rank(a.n)-rank(b.n)||a.n.localeCompare(b.n));
@@ -1142,7 +1308,7 @@ renderLib().then(async()=>{
   if(last&&Date.now()-(last.last||0)<12*3600e3)openBook(last.id);
 });
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
-window.__atril={normEs,sentences,parseMp3,P,cfg,mem,DB,parseEpub};
+window.__atril={normEs,sentences,parseMp3,P,cfg,mem,DB};
 }
 </script>
 </body>
